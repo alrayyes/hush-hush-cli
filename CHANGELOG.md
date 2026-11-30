@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.24.16](https://github.com/alrayyes/hush-hush-cli/compare/v1.24.15...v1.24.16) (2026-11-30)
+
+
+### Bug Fixes
+
+* **deps:** bump golang from `4fa7c96` to `ce59b41` ([#350](https://github.com/alrayyes/hush-hush-cli/issues/350)) ([0ec6e18](https://github.com/alrayyes/hush-hush-cli/commit/0ec6e18d859e5f61b67c3b255f12c9543cf168ed))
+
 ## [1.24.15](https://github.com/alrayyes/hush-hush-cli/compare/v1.24.14...v1.24.15) (2026-11-23)
 
 
