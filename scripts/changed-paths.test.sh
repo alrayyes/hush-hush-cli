@@ -39,6 +39,7 @@ expect "the vendorHash script runs only the nix check" "nix" scripts/update-vend
 expect "bun.lock runs the markdown job and the audit" "deps markdown" bun.lock
 expect "package.json runs the markdown job and the audit" "deps markdown" package.json
 expect "styles/ runs only the prose checks" "prose" styles/config/vocabularies/House/accept.txt
+expect "the Vale pin check runs the prose checks" "prose" scripts/test-vale-pins.sh
 expect "a workflow other than ci.yml runs actionlint" "actionlint markdown" .github/workflows/release.yml
 expect "advisory-scan.yml is the scan, not the gate" "actionlint markdown" .github/workflows/advisory-scan.yml
 expect "ci.yml runs everything" "actionlint deps docker docker_build go markdown nix pkgbuild prose release" .github/workflows/ci.yml

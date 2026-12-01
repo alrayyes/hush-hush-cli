@@ -243,6 +243,7 @@ pre-push:
         - "styles/**"
         - ".vale.ini"
         - "scripts/lint-vale.sh"
+        - "scripts/test-vale-pins.sh"
       run: ./scripts/lint-vale.sh
 
     - name: ltex
