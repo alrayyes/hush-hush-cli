@@ -49,6 +49,7 @@ jobs:
         run: |
           sh scripts/changed-paths.test.sh
           sh scripts/update-vendor-hash.test.sh
+          bash scripts/changes-step.test.sh
       # A push to main has no base to diff against, so everything runs.
       - name: Classify the changed files
         id: paths
@@ -58,7 +59,10 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           if [ "$EVENT" = "pull_request" ]; then
-            git diff --name-only "$BASE...$HEAD" | sh scripts/changed-paths.sh >>"$GITHUB_OUTPUT"
+            # Captured first: in a pipe, a failed diff reads as "nothing changed"
+            # and skips every gated job.
+            files=$(git diff --name-only "$BASE...$HEAD")
+            printf '%s\n' "$files" | sh scripts/changed-paths.sh >>"$GITHUB_OUTPUT"
           else
             sh scripts/changed-paths.sh --all >>"$GITHUB_OUTPUT"
           fi
