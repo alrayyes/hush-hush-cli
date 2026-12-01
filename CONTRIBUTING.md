@@ -72,6 +72,8 @@ commit. Checks that need the whole tree, a build or the network (`actionlint`,
 `docker build`, the whole-set `vale` run) live in `pre-push` and CI.
 `./scripts/lint-vale.sh` takes optional file arguments: with them, it lints only
 those; with none, it syncs the styles and lints the whole set.
+`.vale.ini` pins each Vale package to a release URL, so bump them by hand; the
+full run fails on an unpinned one.
 
 ## Dependency advisories
 

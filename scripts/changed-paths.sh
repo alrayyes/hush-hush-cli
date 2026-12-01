@@ -54,4 +54,4 @@ group nix "^flake\.(nix|lock)$|^scripts/update-vendor-hash(\.test)?\.sh$|$GO"
 # prettier covers every md/yml/yaml file; bun's own files and the
 # markdown/prettier config round it out.
 group markdown '\.(md|ya?ml)$|^(package\.json|bun\.lock|\.prettierrc\.json|\.prettierignore|\.markdownlint-cli2\.yaml|\.editorconfig)$'
-group prose '\.md$|^styles/|^\.vale\.ini$|^\.ltex\.json$|^scripts/lint-(vale|ltex)\.sh$'
+group prose '\.md$|^styles/|^\.vale\.ini$|^\.ltex\.json$|^scripts/(lint-(vale|ltex)|test-vale-pins)\.sh$'

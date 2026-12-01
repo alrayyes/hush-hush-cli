@@ -18,6 +18,7 @@ if [ "$#" -gt 0 ]; then
   SYNC=""
   FILES="$*"
 else
+  ./scripts/test-vale-pins.sh
   SYNC="vale sync && "
   FILES="README.md CONTRIBUTING.md CLAUDE.md SECURITY.md INSTALL.md"
 fi
