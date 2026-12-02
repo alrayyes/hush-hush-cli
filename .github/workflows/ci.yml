@@ -73,35 +73,22 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-      - run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+      - run: ./scripts/hook-tool.sh actionlint
+      # The wrapper the hooks run their images through, and the shellcheck image that lints it.
+      - run: ./scripts/test-hook-tool.sh && ./scripts/hook-tool.sh shellcheck scripts/hook-tool.sh scripts/test-hook-tool.sh scripts/vale.sh scripts/lint-vale.sh scripts/lint-ltex.sh
 
   lint:
     needs: changes
     if: needs.changes.outputs.go == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    container:
-      # Version-pinned by the image tag itself, so there's nothing separate
-      # to keep in sync with a golangci-lint-action version - and this
-      # sidesteps a real bug found live: golangci-lint-action's own
-      # `config verify` preflight rejects this repo's `.golangci.yml`
-      # (`additional properties 'exclusions' not allowed`) even though the
-      # same config and the same golangci-lint version run this file clean
-      # directly - confirmed on hush-hush-cli's first CI run. hush-hush's
-      # own lint job already uses this direct-container shape for exactly
-      # this reason.
-      image: golangci/golangci-lint:v2.15.0@sha256:fbfcfd12a6f8d7f1b97b3362ca80fc2a244d46863148c73cb88e7793af96c481
     steps:
-      - run: apt-get update && apt-get install -y --no-install-recommends ca-certificates git nodejs
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      # The image .github/golangci-lint pins, run by the same wrapper as the hooks.
       - name: golangci-lint fmt
-        run: golangci-lint fmt --diff
+        run: ./scripts/hook-tool.sh golangci-lint golangci-lint fmt --diff
       - name: golangci-lint run
-        run: golangci-lint run
+        run: ./scripts/hook-tool.sh golangci-lint golangci-lint run
 
   test:
     needs: changes
@@ -205,14 +192,10 @@ jobs:
     if: needs.changes.outputs.docker == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    container:
-      image: hadolint/hadolint:v2.15.1-alpine@sha256:a1d49ae1a4e83c1dbad26b8c1ad7588c8bd1e04f4866b34ad3cac50335198552
     steps:
-      # hadolint never shells out to git, so unlike every other job here it
-      # doesn't need the safe.directory fix (or git installed at all).
-      - run: apk add --no-cache nodejs
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: hadolint Dockerfile Dockerfile.release
+      # The image .github/hadolint pins, run by the same wrapper as the hooks.
+      - run: ./scripts/hook-tool.sh hadolint hadolint Dockerfile Dockerfile.release
 
   # hadolint reads the Dockerfile as text and never proves it actually
   # builds. Dockerfile.release gets that proof for free from `package`
@@ -296,10 +279,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
-        with:
-          version: v2.17.1
-          args: check
+      # The image .github/goreleaser pins, run by the same wrapper as the hooks.
+      - run: ./scripts/hook-tool.sh goreleaser check
 
   # `goreleaser check` above only validates the config; this actually
   # builds the nfpm packages via a --snapshot release (no publish, no real
@@ -449,9 +430,6 @@ jobs:
     if: needs.changes.outputs.prose == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    container:
-      image: ghcr.io/alrayyes/ltex-cli-plus:18.7.0@sha256:22452e86a130e528d526b60792926002983fcbf732bff09bd4e843d22816e4ea
-      options: --entrypoint ""
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: ./scripts/lint-ltex.sh
@@ -464,13 +442,7 @@ jobs:
     if: needs.changes.outputs.prose == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    container:
-      # renovate: datasource=docker depName=jdkato/vale
-      image: jdkato/vale:v3.17.1@sha256:7dba3c9104ba366f172d119022c4ec53a005f7d14dc1b80e285421a3f0b71657
-      options: --entrypoint ""
     steps:
-      # The image is Alpine with neither bash nor git; checkout needs git.
-      - run: apk add --no-cache bash git
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: ./scripts/lint-vale.sh
 

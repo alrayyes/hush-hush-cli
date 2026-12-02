@@ -15,6 +15,9 @@ set -eu
 # Every group also fires on a change to the pipeline itself.
 PIPELINE='^\.github/workflows/ci\.yml$|^scripts/changed-paths(\.test)?\.sh$'
 
+# The wrapper every image-backed job runs its tool through, and its test.
+HOOK='^scripts/(test-)?hook-tool\.sh$'
+
 # Go source, module files, linter config, and anything the Go jobs read.
 GO='\.go$|^go\.(mod|sum)$|^\.golangci\.yml$'
 
@@ -37,21 +40,21 @@ group() {
   fi
 }
 
-group go "$GO"
+group go "$GO|^\\.github/(golang|golangci-lint)/|$HOOK"
 # The audit gate (advisory-scan) reads the manifests and the lockfiles, and
 # govulncheck reports only vulnerable code the build calls, so a Go-only change
 # can introduce a finding too.
 group deps "^(go\.(mod|sum)|package\.json|bun\.lock)$|\.go$"
-group actionlint '^\.github/workflows/'
-group docker '^(Dockerfile|Dockerfile\.release|\.dockerignore|\.hadolint\.yaml)$'
+group actionlint "^\\.github/(workflows|actionlint|shellcheck)/|$HOOK"
+group docker "^(Dockerfile|Dockerfile\\.release|\\.dockerignore|\\.hadolint\\.yaml)$|^\\.github/hadolint/|$HOOK"
 # The from-source Dockerfile copies the whole tree, so Go changes can break it.
 group docker_build "^(Dockerfile|\.dockerignore)$|$GO"
 # goreleaser builds the binary, the man pages and the Docker image.
-group release "^(\.goreleaser\.ya?ml|Dockerfile\.release)$|^manpages/|$GO"
+group release "^(\\.goreleaser\\.ya?ml|Dockerfile\\.release)$|^manpages/|^\\.github/goreleaser/|$HOOK|$GO"
 group pkgbuild '^(PKGBUILD|\.SRCINFO)$|\.install$'
 # The flake builds from source, so Go changes can stale its vendorHash.
 group nix "^flake\.(nix|lock)$|^scripts/update-vendor-hash(\.test)?\.sh$|$GO"
 # prettier covers every md/yml/yaml file; bun's own files and the
 # markdown/prettier config round it out.
 group markdown '\.(md|ya?ml)$|^(package\.json|bun\.lock|\.prettierrc\.json|\.prettierignore|\.markdownlint-cli2\.yaml|\.editorconfig)$'
-group prose '\.md$|^styles/|^\.vale\.ini$|^\.ltex\.json$|^scripts/(lint-(vale|ltex)|test-vale-pins)\.sh$'
+group prose '\.md$|^styles/|^\.vale\.ini$|^\.ltex\.json$|^scripts/(lint-(vale|ltex)|vale)\.sh$|^\.github/(vale|ltex)/'
