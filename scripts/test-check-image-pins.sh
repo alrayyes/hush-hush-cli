@@ -44,6 +44,12 @@ case_ "different images never compare" pass "FROM golang:1.27.4-bookworm@$a" "  
 case_ "setup-go behind the Go image" fail "FROM golang:1.27.4-bookworm@$a" "name: x" '        go-version: "1.27.2"'
 case_ "setup-go on the Go image's release" pass "FROM golang:1.27.4-bookworm@$a" "name: x" '        go-version: "1.27.4"'
 case_ "setup-go reading go.mod is not a pin" pass "FROM golang:1.27.4-bookworm@$a" "name: x" '        go-version-file: go.mod'
+case_ "golangci-lint-action behind the hook's image" fail "FROM golang:1.27.4-bookworm@$a" "      golangci/golangci-lint:v2.15.0" "      - uses: golangci/golangci-lint-action@abc
+        with:
+          version: v2.14.0"
+case_ "golangci-lint-action on the hook's image" pass "FROM golang:1.27.4-bookworm@$a" "      golangci/golangci-lint:v2.15.0" "      - uses: golangci/golangci-lint-action@abc
+        with:
+          version: v2.15.0"
 case_ "a host and port is not an image" pass "FROM golang:1.27.4-bookworm@$a" "      url: localhost:8080 and 127.0.0.1:1314"
 
 # The repository's own files.
