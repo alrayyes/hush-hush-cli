@@ -55,6 +55,7 @@ bun run format:check       # prettier --check, add --write to fix
 bun run lint:md
 ./scripts/lint-vale.sh     # house style; only error-level alerts fail
 ./scripts/lint-ltex.sh     # grammar
+./scripts/check-image-pins.sh  # one image, one version, in every file that pins it
 ```
 
 ## Which checks run
