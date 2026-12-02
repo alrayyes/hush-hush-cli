@@ -12,16 +12,17 @@ for whoever runs it.
 - **[Docker](https://docs.docker.com/get-docker/)**, running. Every Go hook
   command (`golangci-lint fmt`/`run`, `go mod edit -fmt`/`tidy -diff`,
   `go test`, `actionlint`) runs through the `golang`/`golangci-lint` image
-  `go.mod`'s own `go` directive and CI both pin, not whatever Go/
+  that `go.mod`'s own `go` directive and CI both match, not whatever Go/
   golangci-lint happen to be on your `PATH` — a host toolchain drifting
   from the pinned image independently (a package manager updating one
   without the other) is a real failure mode this closes, not a
   hypothetical one.
-- **Docker, or a local binary, for the prose checks.** The style and grammar
-  checks run from `scripts/lint-vale.sh` and `scripts/lint-ltex.sh`. Each
-  uses `vale` or `ltex-cli-plus` if it's on your `PATH` and otherwise runs
-  the same pinned image CI uses, so with Docker running you need nothing
-  else.
+- **Docker, for the prose checks and the linters.** The style and grammar
+  checks run from `scripts/lint-vale.sh` and `scripts/lint-ltex.sh`, and
+  `scripts/hook-tool.sh` runs `go`, `golangci-lint`, `hadolint`, `goreleaser`,
+  `actionlint` and the secret scan. Each runs from the image pinned in
+  `.github/<tool>/Dockerfile`, which Dependabot bumps and CI uses too, so with
+  Docker running you need nothing else.
 - **[bun](https://bun.sh)** for the tooling that isn't Go — commitlint,
   Prettier, markdownlint, and the [lefthook](https://lefthook.dev) that runs
   the git hooks. There's a `package.json`, but nothing here is JavaScript; it
