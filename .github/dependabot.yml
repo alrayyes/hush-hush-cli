@@ -44,9 +44,14 @@ updates:
 
   # The base images in Dockerfile and Dockerfile.release are pinned by tag and
   # digest, which nothing else watches. They ship in the published image, so
-  # a bump is a `fix`, like a Go dependency.
+  # a bump is a `fix`, like a Go dependency. .github/* holds the stub
+  # Dockerfiles the hooks and CI run their tools through; reading them here
+  # moves a tool's copies in one pull request. scripts/check-image-pins.sh
+  # fails when one image ends up at two versions anyway.
   - package-ecosystem: docker
-    directory: /
+    directories:
+      - /
+      - /.github/*
     schedule:
       interval: weekly
       day: monday
