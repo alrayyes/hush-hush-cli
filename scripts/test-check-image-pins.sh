@@ -41,6 +41,9 @@ case_ "one tag on two digests" fail "FROM hadolint/hadolint:v2.15.1@$a" "      h
 case_ "a digest on one side only" pass "FROM hadolint/hadolint:v2.15.1@$a" "      hadolint/hadolint:v2.15.1"
 case_ "a v-prefixed tag behind" fail "FROM golangci/golangci-lint:v2.15.0@$a" "      golangci/golangci-lint:v2.14.0"
 case_ "different images never compare" pass "FROM golang:1.27.4-bookworm@$a" "      node:24.19.0-alpine@$b"
+case_ "setup-go behind the Go image" fail "FROM golang:1.27.4-bookworm@$a" "name: x" '        go-version: "1.27.2"'
+case_ "setup-go on the Go image's release" pass "FROM golang:1.27.4-bookworm@$a" "name: x" '        go-version: "1.27.4"'
+case_ "setup-go reading go.mod is not a pin" pass "FROM golang:1.27.4-bookworm@$a" "name: x" '        go-version-file: go.mod'
 case_ "a host and port is not an image" pass "FROM golang:1.27.4-bookworm@$a" "      url: localhost:8080 and 127.0.0.1:1314"
 
 # The repository's own files.

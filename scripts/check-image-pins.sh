@@ -8,7 +8,8 @@ set -eu
 # shipped image use.
 #
 # Reads every `name:tag[@sha256:digest]` reference in the Dockerfiles, the
-# workflows, the compose files and lefthook.yml. Per image name:
+# workflows, the compose files and lefthook.yml, and setup-go's `go-version`
+# as a reference to golang. Per image name:
 #   - the versions have to agree, to the precision the shorter one writes, so
 #     golang:1.27-bookworm and golang:1.27.4-alpine agree and 1.27.2 does not;
 #   - the same tag has to carry the same digest.
@@ -29,9 +30,15 @@ files=$(
 )
 [ -n "$files" ] || exit 0
 
+# A setup-go `go-version: "1.27.2"` is the same Go as the golang image, so it
+# counts as a reference to one.
 # shellcheck disable=SC2086
-grep -ohE '[a-z][a-z0-9./_-]*:[0-9v][A-Za-z0-9._-]*(@sha256:[0-9a-f]{64})?' $files |
-	grep -E ':[^@]*\.|@sha256:' |
+{
+	grep -ohE '[a-z][a-z0-9./_-]*:[0-9v][A-Za-z0-9._-]*(@sha256:[0-9a-f]{64})?' $files |
+		grep -E ':[^@]*\.|@sha256:' || true
+	grep -ohE 'go-version: *"?[0-9]+\.[0-9]+(\.[0-9]+)?' $files |
+		sed 's/go-version: *"*/golang:/' || true
+} |
 	sort -u |
 	awk '
 	{
