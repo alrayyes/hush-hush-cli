@@ -227,7 +227,11 @@ pre-push:
       run: ./scripts/hook-tool.sh actionlint
 
     - name: hook-tool
-      run: ./scripts/test-hook-tool.sh && ./scripts/hook-tool.sh shellcheck scripts/hook-tool.sh scripts/test-hook-tool.sh scripts/vale.sh scripts/lint-vale.sh scripts/lint-ltex.sh
+      run: ./scripts/test-hook-tool.sh && ./scripts/hook-tool.sh shellcheck scripts/hook-tool.sh scripts/test-hook-tool.sh scripts/vale.sh scripts/lint-vale.sh scripts/lint-ltex.sh scripts/check-image-pins.sh scripts/test-check-image-pins.sh
+
+    # One image at one version everywhere it is pinned (scripts/check-image-pins.sh).
+    - name: image pins
+      run: sh scripts/test-check-image-pins.sh && sh scripts/check-image-pins.sh
 
     # Same files as CI's docker-build job (scripts/changed-paths.sh).
     - name: docker build
