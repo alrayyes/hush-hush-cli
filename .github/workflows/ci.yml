@@ -45,11 +45,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: Test the classifier and the vendorHash script
+      - name: Test the classifier and the vendorHash script, and check the image pins
         run: |
           sh scripts/changed-paths.test.sh
           sh scripts/update-vendor-hash.test.sh
           bash scripts/changes-step.test.sh
+          # One image at one version everywhere it is pinned, which Dependabot can't promise.
+          sh scripts/test-check-image-pins.sh
+          sh scripts/check-image-pins.sh
       # A push to main has no base to diff against, so everything runs.
       - name: Classify the changed files
         id: paths
@@ -75,7 +78,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: ./scripts/hook-tool.sh actionlint
       # The wrapper the hooks run their images through, and the shellcheck image that lints it.
-      - run: ./scripts/test-hook-tool.sh && ./scripts/hook-tool.sh shellcheck scripts/hook-tool.sh scripts/test-hook-tool.sh scripts/vale.sh scripts/lint-vale.sh scripts/lint-ltex.sh
+      - run: ./scripts/test-hook-tool.sh && ./scripts/hook-tool.sh shellcheck scripts/hook-tool.sh scripts/test-hook-tool.sh scripts/vale.sh scripts/lint-vale.sh scripts/lint-ltex.sh scripts/check-image-pins.sh scripts/test-check-image-pins.sh
 
   lint:
     needs: changes
