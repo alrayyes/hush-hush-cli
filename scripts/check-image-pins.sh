@@ -8,8 +8,9 @@ set -eu
 # shipped image use.
 #
 # Reads every `name:tag[@sha256:digest]` reference in the Dockerfiles, the
-# workflows, the compose files and lefthook.yml, and setup-go's `go-version`
-# as a reference to golang. Per image name:
+# workflows, the compose files and lefthook.yml, setup-go's `go-version`
+# as a reference to golang and golangci-lint-action's `version` as one to
+# golangci-lint. Per image name:
 #   - the versions have to agree, to the precision the shorter one writes, so
 #     golang:1.27-bookworm and golang:1.27.4-alpine agree and 1.27.2 does not;
 #   - the same tag has to carry the same digest.
@@ -38,6 +39,9 @@ files=$(
 		grep -E ':[^@]*\.|@sha256:' || true
 	grep -ohE 'go-version: *"?[0-9]+\.[0-9]+(\.[0-9]+)?' $files |
 		sed 's/go-version: *"*/golang:/' || true
+	grep -h -A4 'golangci-lint-action' $files |
+		grep -oE 'version: *"?v[0-9]+\.[0-9]+(\.[0-9]+)?' |
+		sed 's/version: *"*/golangci\/golangci-lint:/' || true
 } |
 	sort -u |
 	awk '
