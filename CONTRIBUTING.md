@@ -133,6 +133,12 @@ the next version and changelog entry; merging that one tags the release.
 [goreleaser](https://goreleaser.com) then builds the binaries and packages
 onto the release release-please just cut. Nobody picks a version by hand.
 
-Only logic changes count: a commit that touches nothing but docs, CI,
-lint config, lock files or test-only code (`exclude-paths` in
-`release-please-config.json`) never triggers a release, whatever its type.
+Only logic changes should release. release-please skips a commit that only
+touches a directory in `exclude-paths` (`release-please-config.json`): CI,
+scripts, tool pins, specs and test-only packages. It matches directory
+prefixes only, so it can't skip a single file, and
+`scripts/check-release-excludes.sh` fails if one is listed. For a root
+file such as `README.md`, `lefthook.yml` or a lock file, and for
+`*_test.go`, the commit type decides: use `docs:`, `test:`, `ci:`,
+`build:` or `chore:`, and keep `feat:`, `fix:` and `perf:` for a change to
+something that ships.
