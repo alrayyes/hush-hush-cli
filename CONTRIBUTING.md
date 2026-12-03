@@ -116,6 +116,8 @@ pipeline, and so does the Nix flake - see [INSTALL.md](INSTALL.md).
 `perf`/`test`/`build`/`ci`/`chore`/`revert`. Subject under 50 characters,
 lowercase, no trailing full stop. commitlint enforces the shape at
 commit-msg and again in CI.
+Dependabot can't wrap its commit bodies, so CI lints only the subject of its
+commits (`scripts/lint-commits.sh`).
 
 ## Branching, review, and release
 
