@@ -37,7 +37,7 @@ fi
 
 top=$(git rev-parse --show-toplevel)
 # The pin is wherever the forge's bot reads it: a workflow or a Dockerfile. On
-# GitHub that can't be a Dockerfile under .github, which Dependabot can't write.
+# GitHub it stays out of .github, where Dependabot's pull requests were refused.
 image=$(cd "$top" && grep -rhoE "$repo:[^[:space:]]+@sha256:[0-9a-f]{64}" docker .forgejo .github 2>/dev/null | head -n 1) || true
 if [ -z "$image" ]; then
   echo "no $tool image pinned by tag and digest under docker, .forgejo or .github" >&2

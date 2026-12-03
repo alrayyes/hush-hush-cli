@@ -85,8 +85,8 @@ updates:
 
   # The stub Dockerfiles that pin the images the hooks and CI run, because
   # Dependabot reads Dockerfiles and not a script or a workflow's `container:`.
-  # They stay outside .github/: GitHub refuses a Dependabot pull request that
-  # writes there for any ecosystem but github-actions.
+  # They stay outside .github/, where GitHub refused Dependabot's pull requests,
+  # likely because only the github-actions ecosystem may write there.
   # ci: because it changes the pipeline, not what ships.
   - package-ecosystem: docker
     directories:

@@ -9,6 +9,7 @@
         ".claude",
         ".github",
         ".worktrees",
+        "docker",
         "docs",
         "integration",
         "internal/testserver",
