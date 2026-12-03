@@ -41,7 +41,7 @@ expect "package.json runs the markdown job and the audit" "deps markdown" packag
 expect "styles/ runs only the prose checks" "prose" styles/config/vocabularies/House/accept.txt
 expect "the Vale image pin runs the prose checks" "prose" docker/vale/Dockerfile
 expect "the ltex image pin runs the prose checks" "prose" docker/ltex/Dockerfile
-expect "the Vale wrapper runs the prose checks" "prose" scripts/vale.sh
+expect "the Vale wrapper runs the prose checks, and is shellchecked" "actionlint prose" scripts/vale.sh
 expect "the hadolint image pin runs the Docker checks" "docker" docker/hadolint/Dockerfile
 expect "the golangci-lint image pin runs the Go checks" "go" docker/golangci-lint/Dockerfile
 expect "the Go image pin runs the Go checks" "go" docker/golang/Dockerfile
@@ -54,6 +54,15 @@ expect "advisory-scan.yml is the scan, not the gate" "actionlint markdown" .gith
 expect "ci.yml runs everything" "actionlint deps docker docker_build go markdown nix pkgbuild prose release" .github/workflows/ci.yml
 expect "an unrelated file runs nothing" "" LICENSE
 expect "no changed files runs nothing" ""
+
+# Every script the actionlint job shellchecks has to run that job when it
+# changes, so the list in ci.yml and the group can't drift apart.
+listed="$(sed -n 's/.*hook-tool\.sh shellcheck //p' .github/workflows/ci.yml | tr ' ' '\n' | grep '^scripts/' || true)"
+[ -n "$listed" ] || { echo "FAIL: found no shellcheck list in ci.yml" >&2; fail=1; }
+for script in $listed; do
+  printf '%s\n' "$script" | sh scripts/changed-paths.sh | grep -qx 'actionlint=true' ||
+    { echo "FAIL: $script is shellchecked but a change to it skips actionlint" >&2; fail=1; }
+done
 
 # An empty change list is only a real answer for a diff; the workflow
 # passes --all for a push, where there is no base to diff against.
