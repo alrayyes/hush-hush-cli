@@ -20,7 +20,7 @@ HOOK='^scripts/(test-)?hook-tool\.sh$'
 
 # The other scripts the actionlint job shellchecks. changed-paths.test.sh fails
 # when ci.yml lists one this misses.
-LINTED='^scripts/(vale|lint-vale|lint-ltex|(test-)?lint-commits|(test-)?check-image-pins|(test-)?check-release-excludes)\.sh$'
+LINTED='^scripts/(vale|lint-vale|lint-ltex|(test-)?lint-commits|(test-)?check-image-pins|(test-)?check-release-excludes|test-secret-scan)\.sh$'
 
 # Go source, module files, linter config, and anything the Go jobs read.
 GO='\.go$|^go\.(mod|sum)$|^\.golangci\.yml$'
