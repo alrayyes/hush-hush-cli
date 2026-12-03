@@ -87,7 +87,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # The image .github/golangci-lint pins, run by the same wrapper as the hooks.
+      # The image docker/golangci-lint pins, run by the same wrapper as the hooks.
       - name: golangci-lint fmt
         run: ./scripts/hook-tool.sh golangci-lint golangci-lint fmt --diff
       - name: golangci-lint run
@@ -197,7 +197,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # The image .github/hadolint pins, run by the same wrapper as the hooks.
+      # The image docker/hadolint pins, run by the same wrapper as the hooks.
       - run: ./scripts/hook-tool.sh hadolint hadolint Dockerfile Dockerfile.release
 
   # hadolint reads the Dockerfile as text and never proves it actually
@@ -282,7 +282,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # The image .github/goreleaser pins, run by the same wrapper as the hooks.
+      # The image docker/goreleaser pins, run by the same wrapper as the hooks.
       - run: ./scripts/hook-tool.sh goreleaser check
 
   # `goreleaser check` above only validates the config; this actually

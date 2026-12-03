@@ -4,6 +4,7 @@
 # even runs.
 .git/
 .github/
+docker/
 node_modules/
 .bun-cache/
 dist/

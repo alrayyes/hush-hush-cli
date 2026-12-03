@@ -200,7 +200,7 @@ pre-push:
         - ".vale.ini"
         - "scripts/lint-vale.sh"
         - "scripts/vale.sh"
-        - ".github/vale/Dockerfile"
+        - "docker/vale/Dockerfile"
       run: ./scripts/lint-vale.sh
 
     - name: ltex

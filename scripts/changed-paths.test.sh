@@ -39,15 +39,15 @@ expect "the vendorHash script runs only the nix check" "nix" scripts/update-vend
 expect "bun.lock runs the markdown job and the audit" "deps markdown" bun.lock
 expect "package.json runs the markdown job and the audit" "deps markdown" package.json
 expect "styles/ runs only the prose checks" "prose" styles/config/vocabularies/House/accept.txt
-expect "the Vale image pin runs the prose checks" "prose" .github/vale/Dockerfile
-expect "the ltex image pin runs the prose checks" "prose" .github/ltex/Dockerfile
+expect "the Vale image pin runs the prose checks" "prose" docker/vale/Dockerfile
+expect "the ltex image pin runs the prose checks" "prose" docker/ltex/Dockerfile
 expect "the Vale wrapper runs the prose checks" "prose" scripts/vale.sh
-expect "the hadolint image pin runs the Docker checks" "docker" .github/hadolint/Dockerfile
-expect "the golangci-lint image pin runs the Go checks" "go" .github/golangci-lint/Dockerfile
-expect "the Go image pin runs the Go checks" "go" .github/golang/Dockerfile
-expect "the goreleaser image pin runs the packaging checks" "release" .github/goreleaser/Dockerfile
-expect "the actionlint and shellcheck image pins run actionlint" "actionlint" .github/actionlint/Dockerfile
-expect "the shellcheck image pin runs actionlint, which tests the wrapper" "actionlint" .github/shellcheck/Dockerfile
+expect "the hadolint image pin runs the Docker checks" "docker" docker/hadolint/Dockerfile
+expect "the golangci-lint image pin runs the Go checks" "go" docker/golangci-lint/Dockerfile
+expect "the Go image pin runs the Go checks" "go" docker/golang/Dockerfile
+expect "the goreleaser image pin runs the packaging checks" "release" docker/goreleaser/Dockerfile
+expect "the actionlint and shellcheck image pins run actionlint" "actionlint" docker/actionlint/Dockerfile
+expect "the shellcheck image pin runs actionlint, which tests the wrapper" "actionlint" docker/shellcheck/Dockerfile
 expect "the image wrapper runs every job that uses it" "actionlint docker go release" scripts/hook-tool.sh
 expect "a workflow other than ci.yml runs actionlint" "actionlint markdown" .github/workflows/release.yml
 expect "advisory-scan.yml is the scan, not the gate" "actionlint markdown" .github/workflows/advisory-scan.yml
