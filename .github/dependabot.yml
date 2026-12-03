@@ -85,18 +85,20 @@ updates:
 
   # The stub Dockerfiles that pin the images the hooks and CI run, because
   # Dependabot reads Dockerfiles and not a script or a workflow's `container:`.
+  # They stay outside .github/, where GitHub refused Dependabot's pull requests,
+  # likely because only the github-actions ecosystem may write there.
   # ci: because it changes the pipeline, not what ships.
   - package-ecosystem: docker
     directories:
-      - /.github/vale
-      - /.github/ltex
-      - /.github/actionlint
-      - /.github/shellcheck
-      - /.github/gitleaks
-      - /.github/golang
-      - /.github/golangci-lint
-      - /.github/hadolint
-      - /.github/goreleaser
+      - /docker/vale
+      - /docker/ltex
+      - /docker/actionlint
+      - /docker/shellcheck
+      - /docker/gitleaks
+      - /docker/golang
+      - /docker/golangci-lint
+      - /docker/hadolint
+      - /docker/goreleaser
     schedule:
       interval: weekly
     commit-message:

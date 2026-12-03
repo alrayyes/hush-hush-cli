@@ -21,7 +21,7 @@ for whoever runs it.
   checks run from `scripts/lint-vale.sh` and `scripts/lint-ltex.sh`, and
   `scripts/hook-tool.sh` runs `go`, `golangci-lint`, `hadolint`, `goreleaser`,
   `actionlint` and the secret scan. Each runs from the image pinned in
-  `.github/<tool>/Dockerfile`, which Dependabot bumps and CI uses too, so with
+  `docker/<tool>/Dockerfile`, which Dependabot bumps and CI uses too, so with
   Docker running you need nothing else.
 - **[bun](https://bun.sh)** for the tooling that isn't Go — commitlint,
   Prettier, markdownlint, and the [lefthook](https://lefthook.dev) that runs

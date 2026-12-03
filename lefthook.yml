@@ -200,7 +200,7 @@ pre-push:
         - ".vale.ini"
         - "scripts/lint-vale.sh"
         - "scripts/vale.sh"
-        - ".github/vale/Dockerfile"
+        - "docker/vale/Dockerfile"
       run: ./scripts/lint-vale.sh
 
     - name: ltex
@@ -208,6 +208,7 @@ pre-push:
         - "*.md"
         - ".ltex.json"
         - "scripts/lint-ltex.sh"
+        - "docker/ltex/Dockerfile"
       run: ./scripts/lint-ltex.sh
 
     - name: hadolint
