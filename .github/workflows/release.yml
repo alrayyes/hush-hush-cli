@@ -152,7 +152,7 @@ jobs:
       # this repo tracks doesn't drift from what's now live there.
       # RELEASE_TOKEN, not GITHUB_TOKEN - GitHub doesn't run pull_request
       # workflows off a plain GITHUB_TOKEN-authored branch either, the
-      # same gap release-auto-merge.yml's own comment already covers for
+      # same recursion guard that makes the auto-merge workflows use it for
       # the push side.
       #
       # chore(packaging), not fix(packaging) despite dependencies.md's
