@@ -27,6 +27,8 @@ for whoever runs it.
   Prettier, markdownlint, and the [lefthook](https://lefthook.dev) that runs
   the git hooks. There's a `package.json`, but nothing here is JavaScript; it
   exists only so those tools resolve and stay pinned.
+- **[`jq`](https://jqlang.org)**, which the pre-push check of the release
+  configuration reads JSON with.
 
 One command installs the linters and the git hooks:
 
@@ -139,6 +141,7 @@ scripts, tool pins, specs and test-only packages. It matches directory
 prefixes only, so it can't skip a single file, and
 `scripts/check-release-excludes.sh` fails if one is listed. For a root
 file such as `README.md`, `lefthook.yml` or a lock file, and for
-`*_test.go`, the commit type decides: use `docs:`, `test:`, `ci:`,
-`build:` or `chore:`, and keep `feat:`, `fix:` and `perf:` for a change to
-something that ships.
+`*_test.go`, the commit type decides, so a `fix:` that touches only
+`README.md` does release. Use `docs:`, `test:`, `ci:`, `build:` or
+`chore:`, and keep `feat:`, `fix:` and `perf:` for a change to something
+that ships.

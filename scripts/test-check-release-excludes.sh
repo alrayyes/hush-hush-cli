@@ -30,6 +30,12 @@ case_ "no entries" pass '[]'
 case_ "a file" fail '["docs","README.md"]'
 case_ "a file with no extension" fail '["LICENSE"]'
 case_ "a path that isn't there" fail '["gone"]'
+case_ "one slash either side" pass '["/docs/"]'
+case_ "a leading ./" fail '["./docs"]'
+case_ "the root, which skips every commit" fail '["."]'
+case_ "a parent segment" fail '["docs/../docs"]'
+case_ "an empty segment" fail '["docs//"]'
+case_ "an empty entry" fail '[""]'
 
 n=$((n + 1))
 mkdir -p "$work/$n"
