@@ -44,7 +44,8 @@ group() {
   fi
 }
 
-group go "$GO|^docker/(golang|golangci-lint)/|$HOOK"
+# The test job also runs the script that assembles its reports.
+group go "$GO|^docker/(golang|golangci-lint)/|^scripts/assemble-reports\\.sh$|$HOOK"
 # The audit gate (advisory-scan) reads the manifests and the lockfiles, and
 # govulncheck reports only vulnerable code the build calls, so a Go-only change
 # can introduce a finding too.
