@@ -45,6 +45,7 @@ expect "the Vale wrapper runs the prose checks, and is shellchecked" "actionlint
 expect "the hadolint image pin runs the Docker checks" "docker" docker/hadolint/Dockerfile
 expect "the golangci-lint image pin runs the Go checks" "go" docker/golangci-lint/Dockerfile
 expect "the Go image pin runs the Go checks" "go" docker/golang/Dockerfile
+expect "the report script runs the Go checks, whose test job runs it" "go" scripts/assemble-reports.sh
 expect "the goreleaser image pin runs the packaging checks" "release" docker/goreleaser/Dockerfile
 expect "the actionlint and shellcheck image pins run actionlint" "actionlint" docker/actionlint/Dockerfile
 expect "the shellcheck image pin runs actionlint, which tests the wrapper" "actionlint" docker/shellcheck/Dockerfile
