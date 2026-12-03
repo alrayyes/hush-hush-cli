@@ -18,6 +18,10 @@ PIPELINE='^\.github/workflows/ci\.yml$|^scripts/changed-paths(\.test)?\.sh$'
 # The wrapper every image-backed job runs its tool through, and its test.
 HOOK='^scripts/(test-)?hook-tool\.sh$'
 
+# The other scripts the actionlint job shellchecks. changed-paths.test.sh fails
+# when ci.yml lists one this misses.
+LINTED='^scripts/(vale|lint-vale|lint-ltex|(test-)?check-image-pins|(test-)?check-release-excludes)\.sh$'
+
 # Go source, module files, linter config, and anything the Go jobs read.
 GO='\.go$|^go\.(mod|sum)$|^\.golangci\.yml$'
 
@@ -45,7 +49,7 @@ group go "$GO|^docker/(golang|golangci-lint)/|$HOOK"
 # govulncheck reports only vulnerable code the build calls, so a Go-only change
 # can introduce a finding too.
 group deps "^(go\.(mod|sum)|package\.json|bun\.lock)$|\.go$"
-group actionlint "^\\.github/workflows/|^docker/(actionlint|shellcheck)/|$HOOK"
+group actionlint "^\\.github/workflows/|^docker/(actionlint|shellcheck)/|$HOOK|$LINTED"
 group docker "^(Dockerfile|Dockerfile\\.release|\\.dockerignore|\\.hadolint\\.yaml)$|^docker/hadolint/|$HOOK"
 # The from-source Dockerfile copies the whole tree, so Go changes can break it.
 group docker_build "^(Dockerfile|\.dockerignore)$|$GO"
