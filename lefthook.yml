@@ -228,7 +228,7 @@ pre-push:
       run: ./scripts/hook-tool.sh actionlint
 
     - name: hook-tool
-      run: ./scripts/test-hook-tool.sh && ./scripts/test-lint-commits.sh && ./scripts/hook-tool.sh shellcheck scripts/hook-tool.sh scripts/lint-commits.sh scripts/test-lint-commits.sh scripts/test-hook-tool.sh scripts/vale.sh scripts/lint-vale.sh scripts/lint-ltex.sh scripts/check-image-pins.sh scripts/test-check-image-pins.sh scripts/check-release-excludes.sh scripts/test-check-release-excludes.sh
+      run: ./scripts/test-hook-tool.sh && ./scripts/test-secret-scan.sh && ./scripts/test-lint-commits.sh && ./scripts/hook-tool.sh shellcheck scripts/hook-tool.sh scripts/lint-commits.sh scripts/test-lint-commits.sh scripts/test-hook-tool.sh scripts/test-secret-scan.sh scripts/vale.sh scripts/lint-vale.sh scripts/lint-ltex.sh scripts/check-image-pins.sh scripts/test-check-image-pins.sh scripts/check-release-excludes.sh scripts/test-check-release-excludes.sh
 
     # One image at one version everywhere it is pinned (scripts/check-image-pins.sh).
     - name: image pins
