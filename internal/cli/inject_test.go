@@ -27,7 +27,7 @@ func TestInjectCreatesAnObjectTheMatchingIdentityCanDecrypt(t *testing.T) {
 
 	srv, s, token := newTestServer(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	cfg := cli.Config{Server: srv.URL, Token: token}
@@ -56,7 +56,7 @@ func TestInjectWithoutAValidTokenIsRejected(t *testing.T) {
 
 	srv, _, _ := newTestServer(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	cfg := cli.Config{Server: srv.URL, Token: "wrong-token"}
@@ -70,7 +70,7 @@ func TestInjectWithNoRecipientsResolvesUsedByConsumersRegisteredKeys(t *testing.
 
 	srv, s, token := newTestServer(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	require.NoError(t, s.AddConsumer(context.Background(), "homelab/vps-docker"))
@@ -101,9 +101,9 @@ func TestInjectWithExplicitRecipientsOverridesUsedByResolution(t *testing.T) {
 
 	srv, s, token := newTestServer(t)
 
-	registered, err := age.GenerateX25519Identity()
+	registered, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
-	explicit, err := age.GenerateX25519Identity()
+	explicit, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	require.NoError(t, s.AddConsumer(context.Background(), "homelab/vps-docker"))

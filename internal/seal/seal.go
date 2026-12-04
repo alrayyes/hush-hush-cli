@@ -18,7 +18,7 @@ func Seal(value []byte, recipientKeys []string) ([]byte, error) {
 	recipients := make([]age.Recipient, len(recipientKeys))
 
 	for i, key := range recipientKeys {
-		r, err := age.ParseX25519Recipient(key)
+		r, err := parseRecipient(key)
 		if err != nil {
 			return nil, fmt.Errorf("parse recipient %d: %w", i, err)
 		}
@@ -42,4 +42,21 @@ func Seal(value []byte, recipientKeys []string) ([]byte, error) {
 	}
 
 	return buf.Bytes(), nil
+}
+
+// parseRecipient reads an age public key of either kind: a post-quantum hybrid
+// one (age1pq1...) or an X25519 one (age1...), which age 1.4.0 deprecates but
+// consumers still hold. The error comes from the X25519 parser, whose message
+// names the key's problem for the form most keys take.
+func parseRecipient(key string) (age.Recipient, error) {
+	if r, err := age.ParseHybridRecipient(key); err == nil {
+		return r, nil
+	}
+
+	r, err := age.ParseX25519Recipient(key) //nolint:staticcheck // X25519 is still supported next to hybrid keys
+	if err != nil {
+		return nil, fmt.Errorf("parse age recipient: %w", err)
+	}
+
+	return r, nil
 }

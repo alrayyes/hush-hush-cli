@@ -15,10 +15,10 @@ import (
 // consumer - the fixture every consumer-token lifecycle test starts from
 // to prove a minted token actually authorizes (or stops authorizing) a
 // real Get.
-func injectForToken(t *testing.T, srv, token, consumer string) (id string, identity *age.X25519Identity, value []byte) {
+func injectForToken(t *testing.T, srv, token, consumer string) (id string, identity *age.HybridIdentity, value []byte) {
 	t.Helper()
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	value = []byte("plaintext-value")

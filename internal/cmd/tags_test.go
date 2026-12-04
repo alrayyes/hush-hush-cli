@@ -20,7 +20,7 @@ import (
 func tagsEnv(t *testing.T, srvURL, token string) string {
 	t.Helper()
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	t.Setenv("HUSH_HUSH_SERVER", srvURL)

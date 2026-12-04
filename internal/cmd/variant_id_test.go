@@ -14,7 +14,7 @@ import (
 // twoVariants stores RELEASE_TOKEN twice, "first" for homelab/a and "second"
 // for homelab/b, both sealed to identity, and returns their UUIDs in that
 // order.
-func twoVariants(t *testing.T, s *testserver.Store, identity *age.X25519Identity) (first, second string) {
+func twoVariants(t *testing.T, s *testserver.Store, identity *age.HybridIdentity) (first, second string) {
 	t.Helper()
 
 	recipients := []string{identity.Recipient().String()}
@@ -40,7 +40,7 @@ func TestGetIDReadsThatVariant(t *testing.T) {
 	t.Parallel()
 
 	srv, s, token := testserver.New(t)
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	_, second := twoVariants(t, s, identity)
@@ -58,7 +58,7 @@ func TestGetWithoutIDOnSeveralVariantsSaysToPassOne(t *testing.T) {
 	t.Parallel()
 
 	srv, s, token := testserver.New(t)
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	twoVariants(t, s, identity)
@@ -76,7 +76,7 @@ func TestGetIDOfAnotherNameFails(t *testing.T) {
 	t.Parallel()
 
 	srv, s, token := testserver.New(t)
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	twoVariants(t, s, identity)
@@ -91,7 +91,7 @@ func TestUpdateIDChangesOnlyThatVariant(t *testing.T) {
 	t.Parallel()
 
 	srv, s, token := testserver.New(t)
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	first, second := twoVariants(t, s, identity)
@@ -120,7 +120,7 @@ func TestDeleteIDRemovesOnlyThatVariant(t *testing.T) {
 	t.Parallel()
 
 	srv, s, token := testserver.New(t)
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	first, second := twoVariants(t, s, identity)
@@ -141,7 +141,7 @@ func TestUsedByIDListsThatVariantsConsumers(t *testing.T) {
 	t.Parallel()
 
 	srv, s, token := testserver.New(t)
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	_, second := twoVariants(t, s, identity)

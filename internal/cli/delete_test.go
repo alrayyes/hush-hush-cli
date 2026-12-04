@@ -16,7 +16,7 @@ func TestDeleteRemovesTheObject(t *testing.T) {
 
 	srv, s, token := newTestServer(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	cfg := cli.Config{Server: srv.URL, Token: token}
@@ -34,7 +34,7 @@ func TestDeleteWithoutAValidTokenIsRejected(t *testing.T) {
 
 	srv, s, token := newTestServer(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	cfg := cli.Config{Server: srv.URL, Token: token}

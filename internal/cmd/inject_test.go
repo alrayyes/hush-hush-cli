@@ -19,7 +19,7 @@ import (
 func TestInjectRunsFromEnvironmentAloneNoFlags(t *testing.T) {
 	srv, s, token := testserver.New(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	t.Setenv("HUSH_HUSH_SERVER", srv.URL)
@@ -50,7 +50,7 @@ func TestInjectDescriptionFlagSetsIt(t *testing.T) {
 
 	srv, s, token := testserver.New(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	root := newRoot(t, srv.URL, token)
@@ -75,7 +75,7 @@ func TestInjectDescriptionFlagSetsIt(t *testing.T) {
 func TestInjectFailsFastWithNoTokenConfigured(t *testing.T) {
 	srv, s, _ := testserver.New(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	t.Setenv("HUSH_HUSH_SERVER", srv.URL)
@@ -120,7 +120,7 @@ func TestInjectWithUsedByAndNoRecipientsResolvesTheConsumersRegisteredKey(t *tes
 
 	srv, s, token := testserver.New(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	require.NoError(t, s.AddConsumer(t.Context(), "homelab/vps-docker"))

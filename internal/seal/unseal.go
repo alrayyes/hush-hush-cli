@@ -16,7 +16,7 @@ func Unseal(sealed []byte, identityKeys []string) ([]byte, error) {
 	identities := make([]age.Identity, len(identityKeys))
 
 	for i, key := range identityKeys {
-		id, err := age.ParseX25519Identity(key)
+		id, err := parseIdentity(key)
 		if err != nil {
 			return nil, fmt.Errorf("parse identity %d: %w", i, err)
 		}
@@ -35,4 +35,19 @@ func Unseal(sealed []byte, identityKeys []string) ([]byte, error) {
 	}
 
 	return plaintext, nil
+}
+
+// parseIdentity reads an age private key of either kind: a post-quantum hybrid
+// one (AGE-SECRET-KEY-PQ-1...) or an X25519 one (AGE-SECRET-KEY-1...).
+func parseIdentity(key string) (age.Identity, error) {
+	if id, err := age.ParseHybridIdentity(key); err == nil {
+		return id, nil
+	}
+
+	id, err := age.ParseX25519Identity(key)
+	if err != nil {
+		return nil, fmt.Errorf("parse age identity: %w", err)
+	}
+
+	return id, nil
 }

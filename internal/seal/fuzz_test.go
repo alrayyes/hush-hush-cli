@@ -14,7 +14,7 @@ import (
 // may fail; neither may panic. The seed corpus (these f.Add calls) runs in
 // every plain `go test`; `go test -fuzz=FuzzUnseal` explores beyond it.
 func FuzzUnseal(f *testing.F) {
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(f, err)
 
 	sealed, err := seal.Seal([]byte("a secret"), []string{identity.Recipient().String()})
@@ -39,7 +39,7 @@ func FuzzUnseal(f *testing.F) {
 // --recipients, HUSH_HUSH_RECIPIENTS or a consumer's registered key. A
 // recipient that parses must produce a value its identity can open again.
 func FuzzSeal(f *testing.F) {
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(f, err)
 
 	f.Add([]byte("a secret"), identity.Recipient().String())
