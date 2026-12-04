@@ -18,7 +18,7 @@ func TestGetConsumerReadsTheVariantThatNamesIt(t *testing.T) {
 	t.Parallel()
 
 	srv, s, token := testserver.New(t)
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	twoVariants(t, s, identity)
@@ -36,7 +36,7 @@ func TestUpdateConsumerChangesOnlyThatVariant(t *testing.T) {
 	t.Parallel()
 
 	srv, s, token := testserver.New(t)
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	first, second := twoVariants(t, s, identity)
@@ -65,7 +65,7 @@ func TestDeleteConsumerRemovesOnlyThatVariant(t *testing.T) {
 	t.Parallel()
 
 	srv, s, token := testserver.New(t)
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	first, second := twoVariants(t, s, identity)
@@ -86,7 +86,7 @@ func TestUsedByConsumerListsThatVariantsConsumers(t *testing.T) {
 	t.Parallel()
 
 	srv, s, token := testserver.New(t)
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	twoVariants(t, s, identity)
@@ -104,7 +104,7 @@ func TestConsumerThatNoVariantNamesIsNotFound(t *testing.T) {
 	t.Parallel()
 
 	srv, s, token := testserver.New(t)
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	twoVariants(t, s, identity)

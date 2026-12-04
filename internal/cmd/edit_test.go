@@ -13,7 +13,7 @@ import (
 func seedObject(t *testing.T, s *testserver.Store, id, description string) []byte {
 	t.Helper()
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	sealed, err := seal.Seal([]byte("the-value"), []string{identity.Recipient().String()})
@@ -134,7 +134,7 @@ func TestEditPicksTheVariantByConsumerOrID(t *testing.T) {
 	t.Parallel()
 
 	srv, s, token := testserver.New(t)
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	first, second := twoVariants(t, s, identity)

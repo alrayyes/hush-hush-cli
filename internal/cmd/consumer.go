@@ -139,7 +139,7 @@ func newConsumerUpdateCmd(v *viper.Viper) *cobra.Command {
 	}
 
 	cmd.Flags().StringVar(&newName, "name", "", "the consumer's new name (merges into an existing one of that name)")
-	cmd.Flags().StringVar(&publicKey, "public-key", "", "the consumer's age public key (age1...)")
+	cmd.Flags().StringVar(&publicKey, "public-key", "", "the consumer's age public key (age1... or a post-quantum age1pq1...)")
 	cmd.Flags().BoolVar(&asJSON, "json", false, "print the raw JSON object instead of a table")
 
 	return cmd

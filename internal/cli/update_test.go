@@ -17,7 +17,7 @@ func TestUpdateChangesTheStoredValue(t *testing.T) {
 
 	srv, s, token := newTestServer(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	cfg := cli.Config{Server: srv.URL, Token: token}
@@ -46,7 +46,7 @@ func TestUpdateWithoutAValidTokenIsRejected(t *testing.T) {
 
 	srv, _, _ := newTestServer(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	cfg := cli.Config{Server: srv.URL, Token: "wrong-token"}
@@ -60,7 +60,7 @@ func TestUpdateWithAMalformedRecipientFailsBeforeCallingTheServer(t *testing.T) 
 
 	srv, s, token := newTestServer(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	cfg := cli.Config{Server: srv.URL, Token: token}

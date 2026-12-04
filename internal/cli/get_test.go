@@ -15,7 +15,7 @@ func TestGetDecryptsTheStoredValue(t *testing.T) {
 
 	srv, _, token := newTestServer(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	value := []byte("plaintext-value")
@@ -35,10 +35,10 @@ func TestGetWithNoMatchingIdentityFailsClearly(t *testing.T) {
 
 	srv, _, token := newTestServer(t)
 
-	sealedTo, err := age.GenerateX25519Identity()
+	sealedTo, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
-	wrongIdentity, err := age.GenerateX25519Identity()
+	wrongIdentity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	injectCfg := cli.Config{Server: srv.URL, Token: token}
@@ -55,7 +55,7 @@ func TestGetUnknownIDReturnsNotFound(t *testing.T) {
 
 	srv, _, token := newTestServer(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	getCfg := cli.Config{Server: srv.URL, Token: token}
@@ -73,7 +73,7 @@ func TestGetFallsBackToConsumerTokenWhenNoWriteTokenConfigured(t *testing.T) {
 
 	srv, s, token := newTestServer(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	value := []byte("plaintext-value")
@@ -98,7 +98,7 @@ func TestGetPrefersWriteTokenOverConsumerToken(t *testing.T) {
 
 	srv, s, token := newTestServer(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	value := []byte("plaintext-value")
@@ -125,7 +125,7 @@ func TestGetWithConsumerTokenScopedToADifferentConsumerReturnsNotFound(t *testin
 
 	srv, s, token := newTestServer(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	injectCfg := cli.Config{Server: srv.URL, Token: token}
@@ -144,7 +144,7 @@ func TestGetFailsWithNoCredentialConfiguredAtAll(t *testing.T) {
 
 	srv, _, _ := newTestServer(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	getCfg := cli.Config{Server: srv.URL}
@@ -159,7 +159,7 @@ func TestGetFailsWithRejectedWriteToken(t *testing.T) {
 
 	srv, _, _ := newTestServer(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	getCfg := cli.Config{Server: srv.URL, Token: "not-a-real-token"}
@@ -173,7 +173,7 @@ func TestGetFailsWithRejectedConsumerToken(t *testing.T) {
 
 	srv, _, _ := newTestServer(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	getCfg := cli.Config{Server: srv.URL, ConsumerToken: "not-a-real-token"}

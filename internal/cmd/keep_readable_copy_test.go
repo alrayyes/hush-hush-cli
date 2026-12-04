@@ -41,10 +41,10 @@ func decryptsWith(t *testing.T, sealed []byte, identity age.Identity) bool {
 	return true
 }
 
-func ownerWithKey(t *testing.T, s *testserver.Store) *age.X25519Identity {
+func ownerWithKey(t *testing.T, s *testserver.Store) *age.HybridIdentity {
 	t.Helper()
 
-	owner, err := age.GenerateX25519Identity()
+	owner, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 	s.SetOwnerPublicKey(owner.Recipient().String())
 
@@ -85,7 +85,7 @@ func TestUpdateKeepReadableCopySealsToOwnerToo(t *testing.T) {
 
 	srv, s, token := testserver.New(t)
 	owner := ownerWithKey(t, s)
-	recipient, err := age.GenerateX25519Identity()
+	recipient, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	require.NoError(t, s.CreateObject(t.Context(), "secret", []byte("old"), nil, ""))

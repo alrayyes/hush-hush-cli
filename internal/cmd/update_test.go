@@ -21,7 +21,7 @@ import (
 func TestUpdateRunsFromEnvironmentAloneNoFlags(t *testing.T) {
 	srv, s, token := testserver.New(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	sealed, err := seal.Seal([]byte("old-value"), []string{identity.Recipient().String()})
@@ -50,7 +50,7 @@ func TestUpdateRunsFromEnvironmentAloneNoFlags(t *testing.T) {
 func TestUpdateFailsFastWithNoTokenConfigured(t *testing.T) {
 	srv, s, _ := testserver.New(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	sealed, err := seal.Seal([]byte("old-value"), []string{identity.Recipient().String()})
@@ -77,10 +77,10 @@ func TestUpdateFailsFastWithNoTokenConfigured(t *testing.T) {
 	require.NotEqual(t, []byte("new-value"), obj.Value)
 }
 
-func newConsumerWithKey(t *testing.T, s *testserver.Store, name string) *age.X25519Identity {
+func newConsumerWithKey(t *testing.T, s *testserver.Store, name string) *age.HybridIdentity {
 	t.Helper()
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 	require.NoError(t, s.AddConsumer(t.Context(), name))
 
@@ -131,7 +131,7 @@ func TestUpdateWithoutUsedByLeavesConsumersAlone(t *testing.T) {
 	t.Parallel()
 
 	srv, s, token := testserver.New(t)
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	require.NoError(t, s.CreateObject(t.Context(), "secret", []byte("old"), []string{"a"}, ""))
@@ -147,7 +147,7 @@ func TestUpdateClearUsedByRemovesEveryConsumer(t *testing.T) {
 	t.Parallel()
 
 	srv, s, token := testserver.New(t)
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	require.NoError(t, s.CreateObject(t.Context(), "secret", []byte("old"), []string{"a"}, ""))

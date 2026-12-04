@@ -20,7 +20,7 @@ import (
 func TestGetRunsFromEnvironmentAloneNoFlags(t *testing.T) {
 	srv, s, token := testserver.New(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	sealed, err := seal.Seal([]byte("plaintext-value"), []string{identity.Recipient().String()})
@@ -50,7 +50,7 @@ func TestGetRunsFromEnvironmentAloneNoFlags(t *testing.T) {
 func TestGetUsesConsumerTokenFromEnvironmentWhenNoWriteToken(t *testing.T) {
 	srv, s, _ := testserver.New(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	sealed, err := seal.Seal([]byte("plaintext-value"), []string{identity.Recipient().String()})
@@ -82,7 +82,7 @@ func TestGetUsesConsumerTokenFromEnvironmentWhenNoWriteToken(t *testing.T) {
 func TestGetIdentityCommandWinsOverALiteralIdentity(t *testing.T) {
 	srv, s, token := testserver.New(t)
 
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	require.NoError(t, err)
 
 	sealed, err := seal.Seal([]byte("plaintext-value"), []string{identity.Recipient().String()})

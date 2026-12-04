@@ -3,7 +3,7 @@ module github.com/alrayyes/hush-hush-cli
 go 1.27.2
 
 require (
-	filippo.io/age v1.3.2
+	filippo.io/age v1.4.0
 	github.com/adrg/xdg v0.5.3
 	github.com/alrayyes/hush-hush-go/v4 v4.7.10
 	github.com/google/uuid v1.6.0
