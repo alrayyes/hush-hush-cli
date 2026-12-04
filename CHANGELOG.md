@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.25.0](https://github.com/alrayyes/hush-hush-cli/compare/v1.24.17...v1.25.0) (2026-12-04)
+
+
+### Features
+
+* **seal:** seal to and unseal with post-quantum hybrid age keys ([#387](https://github.com/alrayyes/hush-hush-cli/issues/387)) ([fbba0e3](https://github.com/alrayyes/hush-hush-cli/commit/fbba0e3a298680b2626fb4fb0718c64309f237f9)), closes [#386](https://github.com/alrayyes/hush-hush-cli/issues/386)
+
 ## [1.24.17](https://github.com/alrayyes/hush-hush-cli/compare/v1.24.16...v1.24.17) (2026-11-30)
 
 
