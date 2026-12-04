@@ -6,6 +6,7 @@ package seal
 import (
 	"bytes"
 	"fmt"
+	"strings"
 
 	"filippo.io/age"
 )
@@ -46,17 +47,13 @@ func Seal(value []byte, recipientKeys []string) ([]byte, error) {
 
 // parseRecipient reads an age public key of either kind: a post-quantum hybrid
 // one (age1pq1...) or an X25519 one (age1...), which age 1.4.0 deprecates but
-// consumers still hold. The error comes from the X25519 parser, whose message
-// names the key's problem for the form most keys take.
+// consumers still hold. The prefix picks the parser, so a mistyped hybrid key
+// is reported by the hybrid parser rather than by an X25519 one that was never
+// meant to read it.
 func parseRecipient(key string) (age.Recipient, error) {
-	if r, err := age.ParseHybridRecipient(key); err == nil {
-		return r, nil
+	if strings.HasPrefix(key, "age1pq1") {
+		return age.ParseHybridRecipient(key) //nolint:wrapcheck // the caller adds the index
 	}
 
-	r, err := age.ParseX25519Recipient(key) //nolint:staticcheck // X25519 is still supported next to hybrid keys
-	if err != nil {
-		return nil, fmt.Errorf("parse age recipient: %w", err)
-	}
-
-	return r, nil
+	return age.ParseX25519Recipient(key) //nolint:staticcheck,wrapcheck // X25519 is still supported next to hybrid keys; the caller adds the index
 }

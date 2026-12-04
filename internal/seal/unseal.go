@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"strings"
 
 	"filippo.io/age"
 )
@@ -38,16 +39,13 @@ func Unseal(sealed []byte, identityKeys []string) ([]byte, error) {
 }
 
 // parseIdentity reads an age private key of either kind: a post-quantum hybrid
-// one (AGE-SECRET-KEY-PQ-1...) or an X25519 one (AGE-SECRET-KEY-1...).
+// one (AGE-SECRET-KEY-PQ-1...) or an X25519 one (AGE-SECRET-KEY-1...). The
+// prefix picks the parser, so a mistyped hybrid key is reported by the hybrid
+// parser.
 func parseIdentity(key string) (age.Identity, error) {
-	if id, err := age.ParseHybridIdentity(key); err == nil {
-		return id, nil
+	if strings.HasPrefix(strings.ToUpper(key), "AGE-SECRET-KEY-PQ-1") {
+		return age.ParseHybridIdentity(key) //nolint:wrapcheck // the caller adds the index
 	}
 
-	id, err := age.ParseX25519Identity(key)
-	if err != nil {
-		return nil, fmt.Errorf("parse age identity: %w", err)
-	}
-
-	return id, nil
+	return age.ParseX25519Identity(key) //nolint:wrapcheck // the caller adds the index
 }

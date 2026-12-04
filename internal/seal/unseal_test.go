@@ -96,3 +96,14 @@ func TestUnsealWithAnX25519AndAHybridIdentityListed(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []byte("mixed"), plaintext)
 }
+
+func TestUnsealReportsAMistypedHybridIdentityByTheHybridParser(t *testing.T) {
+	t.Parallel()
+
+	hybrid, err := age.GenerateHybridIdentity()
+	require.NoError(t, err)
+
+	_, err = seal.Unseal([]byte("x"), []string{hybrid.String()[:40]})
+	require.ErrorContains(t, err, "parse identity 0")
+	require.NotContains(t, err.Error(), "unknown type")
+}

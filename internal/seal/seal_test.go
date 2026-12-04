@@ -113,3 +113,15 @@ func TestSealNamesTheRecipientThatIsMalformed(t *testing.T) {
 	_, err = seal.Seal([]byte("v"), []string{hybrid.Recipient().String(), hybrid.Recipient().String()[:100]})
 	require.ErrorContains(t, err, "parse recipient 1")
 }
+
+// The hybrid parser's own complaint reaches the caller, not an X25519 one's.
+func TestSealReportsAMistypedHybridRecipientByTheHybridParser(t *testing.T) {
+	t.Parallel()
+
+	hybrid, err := age.GenerateHybridIdentity()
+	require.NoError(t, err)
+
+	_, err = seal.Seal([]byte("v"), []string{hybrid.Recipient().String()[:100]})
+	require.ErrorContains(t, err, "invalid checksum")
+	require.NotContains(t, err.Error(), "invalid type")
+}
