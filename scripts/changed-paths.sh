@@ -59,7 +59,7 @@ group release "^(\\.goreleaser\\.ya?ml|Dockerfile\\.release)$|^manpages/|^docker
 group pkgbuild '^(PKGBUILD|\.SRCINFO)$|\.install$'
 # The flake builds from source, so Go changes can stale its vendorHash.
 group nix "^flake\.(nix|lock)$|^scripts/update-vendor-hash(\.test)?\.sh$|$GO"
-# prettier covers every md/yml/yaml file; bun's own files and the
-# markdown/prettier config round it out.
-group markdown '\.(md|ya?ml)$|^(package\.json|bun\.lock|\.prettierrc\.json|\.prettierignore|\.markdownlint-cli2\.yaml|\.editorconfig)$'
+# biome covers every md/yml/yaml file; bun's own files and the
+# markdown/biome config round it out.
+group markdown '\.(md|ya?ml)$|^(package\.json|bun\.lock|\.biomerc\.json|\.biomeignore|\.markdownlint-cli2\.yaml|\.editorconfig)$'
 group prose '\.md$|^styles/|^\.vale\.ini$|^\.ltex\.json$|^scripts/(lint-(vale|ltex)|vale)\.sh$|^docker/(vale|ltex)/'
