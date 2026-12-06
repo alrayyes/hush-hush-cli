@@ -422,7 +422,7 @@ jobs:
             echo "::error file=bun.lock::lockfileVersion is $version, Dependabot's bun updater only supports 1 (hush-hush-cli#42)"
             exit 1
           fi
-      - name: prettier --check
+      - name: biome format
         run: bun run format:check
       - name: sort-package-json --check
         run: bunx sort-package-json --check package.json

@@ -32,7 +32,7 @@ expect "go.mod runs the Go checks and the audit" "deps go docker_build release n
 expect "go.sum runs the audit too" "deps go docker_build release nix" go.sum
 expect "Dockerfile runs the Docker checks" "docker docker_build" Dockerfile
 expect "Dockerfile.release feeds the packaging build too" "docker release" Dockerfile.release
-expect "goreleaser config runs the packaging checks, and prettier reads it" "markdown release" .goreleaser.yml
+expect "goreleaser config runs the packaging checks, and biome reads it" "markdown release" .goreleaser.yml
 expect "PKGBUILD runs only the pkgbuild check" "pkgbuild" PKGBUILD
 expect "flake.lock runs only the nix check" "nix" flake.lock
 expect "the vendorHash script runs only the nix check" "nix" scripts/update-vendor-hash.sh

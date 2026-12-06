@@ -24,7 +24,7 @@ for whoever runs it.
   `docker/<tool>/Dockerfile`, which Dependabot bumps and CI uses too, so with
   Docker running you need nothing else.
 - **[bun](https://bun.sh)** for the tooling that isn't Go — commitlint,
-  Prettier, markdownlint, and the [lefthook](https://lefthook.dev) that runs
+  Biome, markdownlint, and the [lefthook](https://lefthook.dev) that runs
   the git hooks. There's a `package.json`, but nothing here is JavaScript; it
   exists only so those tools resolve and stay pinned.
 - **[`jq`](https://jqlang.org)**, which the pre-push check of the release
@@ -53,7 +53,7 @@ go test -tags=integration ./integration/...  # needs Docker, boots the real hush
 golangci-lint run
 golangci-lint fmt          # the fixer; `run` stays the check
 
-bun run format:check       # prettier --check, add --write to fix
+bun run format:check       # biome format, add --write to fix
 bun run lint:md
 ./scripts/lint-vale.sh     # house style; only error-level alerts fail
 ./scripts/lint-ltex.sh     # grammar

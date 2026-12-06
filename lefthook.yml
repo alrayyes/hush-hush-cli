@@ -32,12 +32,12 @@ pre-commit:
       run: ./scripts/hook-tool.sh go go mod edit -fmt go.mod
       stage_fixed: true
 
-    - name: prettier
+    - name: biome
       glob: "*.{md,yml,yaml}"
-      run: bunx prettier --write {staged_files}
+      run: bunx biome format --write {staged_files}
       stage_fixed: true
 
-    # Keeps package.json itself canonical the way Prettier does for
+    # Keeps package.json itself canonical the way Biome does for
     # everything else (rules/javascript.md).
     - name: sort-package-json
       glob: "package.json"
@@ -172,12 +172,12 @@ pre-push:
           exit 1;
         }
 
-    - name: prettier
+    - name: biome
       glob:
         - "*.{md,yml,yaml}"
         - "package.json"
         - "bun.lock"
-        - ".prettier*"
+        - ".biome*"
       run: bun run format:check
 
     - name: sort-package-json
