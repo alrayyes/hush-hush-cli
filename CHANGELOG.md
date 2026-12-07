@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.25.1](https://github.com/alrayyes/hush-hush-cli/compare/v1.25.0...v1.25.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **deps:** bump github.com/alrayyes/hush-hush-go/v4 from 4.7.10 to 4.7.15 in the go-dependencies group ([#393](https://github.com/alrayyes/hush-hush-cli/issues/393)) ([f546070](https://github.com/alrayyes/hush-hush-cli/commit/f546070bce084730dea7da3354e6853a2f129842))
+
 ## [1.25.0](https://github.com/alrayyes/hush-hush-cli/compare/v1.24.17...v1.25.0) (2026-12-04)
 
 
