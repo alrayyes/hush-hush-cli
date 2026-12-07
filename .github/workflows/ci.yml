@@ -90,6 +90,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: ./scripts/test-dependabot-auto-merge.sh && shellcheck scripts/test-dependabot-auto-merge.sh
       # The image docker/golangci-lint pins, run by the same wrapper as the hooks.
       - name: golangci-lint fmt
         run: ./scripts/hook-tool.sh golangci-lint golangci-lint fmt --diff

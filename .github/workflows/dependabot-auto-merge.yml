@@ -15,8 +15,8 @@
 # RELEASE_TOKEN that went stale on rotation and made this job fail with 401
 # (alrayyes/dotfiles#880). pull_request_target runs in the base repo's context
 # and reads the ordinary Actions secret, so there is one copy to rotate. It is
-# safe here because this job checks out no code and runs one gh command, and
-# Dependabot's branches live on this repo, never a fork.
+# safe here only because this job checks out no code, runs one gh command, and
+# acts only on a pull request Dependabot opened from a branch of this repo.
 name: dependabot-auto-merge
 
 on: pull_request_target
@@ -29,13 +29,12 @@ concurrency:
   group: dependabot-auto-merge-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
-permissions:
-  contents: write
-  pull-requests: write
+# The one step uses RELEASE_TOKEN, so the default token needs nothing.
+permissions: {}
 
 jobs:
   auto-merge:
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
