@@ -1,4 +1,4 @@
-# Maintainer: Ryan Kes <alias+packages@ryankes.eu>
+# Maintainer: Ryan Kes <alias+aur@ryankes.eu>
 #
 # Binary package, not built from source: goreleaser already cross-compiles
 # this on every release (.goreleaser.yml), and pulling in a Go toolchain

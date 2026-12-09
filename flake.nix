@@ -60,6 +60,12 @@
             homepage = "https://github.com/alrayyes/hush-hush-cli";
             license = pkgs.lib.licenses.gpl3Only;
             mainProgram = "hush-hush-cli";
+            maintainers = [
+              {
+                name = "Ryan Kes";
+                email = "alias+nix@ryankes.eu";
+              }
+            ];
           };
         };
 

@@ -56,7 +56,7 @@ if git diff --cached --quiet; then
   exit 0
 fi
 
-git -c user.name="hush-hush-cli release" -c user.email="ryan@andthensome.nl" \
+git -c user.name="hush-hush-cli release" -c user.email="alias+aur@ryankes.eu" \
   commit -m "release $VERSION"
 
 echo "==> Pushing to the AUR"
