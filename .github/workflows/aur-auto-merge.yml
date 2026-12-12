@@ -21,9 +21,8 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-permissions:
-  contents: write
-  pull-requests: write
+# The one step uses RELEASE_TOKEN, so the default token needs nothing.
+permissions: {}
 
 jobs:
   auto-merge:
