@@ -6,6 +6,18 @@ against the server's `GET /audit-log` endpoint directly.
 
 ## Requirements
 
+### Requirement: Reading the log takes a write token
+
+The `audit-log` command SHALL require a write token and send it with the
+request. A consumer read token SHALL NOT satisfy it.
+
+#### Scenario: No write token configured
+
+- **WHEN** `audit-log` runs with no write token, with or without a consumer
+  read token
+- **THEN** it fails with the same "no token configured" error `list` gives
+  and makes no request to the server
+
 ### Requirement: Filters combine with AND
 
 The `audit-log` command SHALL accept `--object`, `--actor`, `--caller`,
@@ -60,7 +72,7 @@ JSON.
 - **THEN** output is a table whose timestamp column shows a
   human-readable date and time, not a Unix epoch or a bare RFC3339 string
 
-### Requirement: JSON output with --format json
+### Requirement: JSON output with `--format json`
 
 With `--format json`, `audit-log` SHALL print matching entries as JSON
 that a downstream tool can parse, instead of the table.

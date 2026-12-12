@@ -38,7 +38,7 @@ func newAuditLogCmd(v *viper.Viper) *cobra.Command {
 				return err //nolint:wrapcheck // the error already names the flag
 			}
 
-			cfg, err := config(v, false)
+			cfg, err := config(v, true)
 			if err != nil {
 				return err
 			}

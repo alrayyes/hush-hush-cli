@@ -20,7 +20,7 @@ HOOK='^scripts/(test-)?hook-tool\.sh$'
 
 # The other scripts the actionlint job shellchecks. changed-paths.test.sh fails
 # when ci.yml lists one this misses.
-LINTED='^scripts/(vale|lint-vale|lint-ltex|(test-)?lint-commits|(test-)?check-image-pins|(test-)?check-release-excludes|test-secret-scan)\.sh$'
+LINTED='^scripts/(vale|lint-vale|lint-ltex|(test-)?lint-commits|(test-)?check-image-pins|(test-)?check-release-excludes|test-secret-scan|(test-)?check-release-type)\.sh$'
 
 # Go source, module files, linter config, and anything the Go jobs read.
 GO='\.go$|^go\.(mod|sum)$|^\.golangci\.yml$'
@@ -45,7 +45,7 @@ group() {
 }
 
 # The test job also runs the script that assembles its reports.
-group go "$GO|^docker/(golang|golangci-lint)/|^scripts/assemble-reports\\.sh$|$HOOK"
+group go "$GO|^flake\\.nix$|^docker/(golang|golangci-lint)/|^scripts/assemble-reports\\.sh$|$HOOK"
 # The audit gate (advisory-scan) reads the manifests and the lockfiles, and
 # govulncheck reports only vulnerable code the build calls, so a Go-only change
 # can introduce a finding too.

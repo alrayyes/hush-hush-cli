@@ -72,6 +72,10 @@ commit-msg:
     - name: commitlint
       run: bunx commitlint --edit {1}
 
+    # feat:, fix: and perf: cut a release, so they have to change what ships.
+    - name: release type
+      run: head -n 1 {1} | ./scripts/check-release-type.sh $(git diff --cached --name-only)
+
 # pre-push never writes. A hook rewriting files under a push leaves the
 # pushed commit and the working tree disagreeing about what was reviewed -
 # every job below runs in check mode, none of them --fix or -w.
@@ -230,7 +234,7 @@ pre-push:
       run: ./scripts/hook-tool.sh actionlint
 
     - name: hook-tool
-      run: ./scripts/test-hook-tool.sh && ./scripts/test-secret-scan.sh && ./scripts/test-lint-commits.sh && ./scripts/hook-tool.sh shellcheck scripts/hook-tool.sh scripts/lint-commits.sh scripts/test-lint-commits.sh scripts/test-hook-tool.sh scripts/test-secret-scan.sh scripts/vale.sh scripts/lint-vale.sh scripts/lint-ltex.sh scripts/check-image-pins.sh scripts/test-check-image-pins.sh scripts/check-release-excludes.sh scripts/test-check-release-excludes.sh
+      run: ./scripts/test-hook-tool.sh && ./scripts/test-secret-scan.sh && ./scripts/test-lint-commits.sh && ./scripts/test-check-release-type.sh && ./scripts/hook-tool.sh shellcheck scripts/hook-tool.sh scripts/lint-commits.sh scripts/test-lint-commits.sh scripts/test-hook-tool.sh scripts/test-secret-scan.sh scripts/vale.sh scripts/lint-vale.sh scripts/lint-ltex.sh scripts/check-image-pins.sh scripts/test-check-image-pins.sh scripts/check-release-excludes.sh scripts/test-check-release-excludes.sh scripts/check-release-type.sh scripts/test-check-release-type.sh
 
     # One image at one version everywhere it is pinned (scripts/check-image-pins.sh).
     - name: image pins

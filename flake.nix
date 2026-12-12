@@ -48,11 +48,28 @@
           postInstall = ''
             $out/bin/hush-hush-cli man manpages
             installManPage manpages/hush-hush-cli.1
+            installManPage manpages/hush-hush-cli-audit-log.1
+            installManPage manpages/hush-hush-cli-consumer-add.1
+            installManPage manpages/hush-hush-cli-consumer-delete.1
+            installManPage manpages/hush-hush-cli-consumer-list.1
+            installManPage manpages/hush-hush-cli-consumer-update.1
+            installManPage manpages/hush-hush-cli-consumer.1
+            installManPage manpages/hush-hush-cli-delete.1
+            installManPage manpages/hush-hush-cli-edit.1
+            installManPage manpages/hush-hush-cli-get.1
+            installManPage manpages/hush-hush-cli-health.1
             installManPage manpages/hush-hush-cli-init.1
             installManPage manpages/hush-hush-cli-inject.1
-            installManPage manpages/hush-hush-cli-get.1
+            installManPage manpages/hush-hush-cli-list.1
+            installManPage manpages/hush-hush-cli-status.1
+            installManPage manpages/hush-hush-cli-token-create.1
+            installManPage manpages/hush-hush-cli-token-list.1
+            installManPage manpages/hush-hush-cli-token-purge.1
+            installManPage manpages/hush-hush-cli-token-revoke.1
+            installManPage manpages/hush-hush-cli-token-rotate.1
+            installManPage manpages/hush-hush-cli-token.1
             installManPage manpages/hush-hush-cli-update.1
-            installManPage manpages/hush-hush-cli-delete.1
+            installManPage manpages/hush-hush-cli-used-by.1
           '';
 
           meta = {
