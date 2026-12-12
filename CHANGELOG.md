@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.28.0](https://github.com/alrayyes/hush-hush-cli/compare/v1.27.0...v1.28.0) (2026-12-12)
+
+
+### Features
+
+* **audit-log:** list the filterable values ([#433](https://github.com/alrayyes/hush-hush-cli/issues/433)) ([e06eeba](https://github.com/alrayyes/hush-hush-cli/commit/e06eeba4b6e856b59061a1bc61af91a4b6f205c4))
+
 ## [1.27.0](https://github.com/alrayyes/hush-hush-cli/compare/v1.26.0...v1.27.0) (2026-12-12)
 
 
