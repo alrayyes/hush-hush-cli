@@ -78,6 +78,10 @@ func objectOptions(opts []CallOption) []hushhush.ObjectOption {
 // call and can't be a fixed sentinel on their own.
 var ErrUnexpectedStatus = errors.New("unexpected status")
 
+// ErrAuditLogNotPaging means the server answered a later audit-log page with
+// the one before it, which a server without cursor support does.
+var ErrAuditLogNotPaging = errors.New("the server does not page a sorted or reversed audit log; it needs hush-hush v3.41.0 or later")
+
 // ErrConsumerNoPublicKey is returned by ConsumerPublicKey for a name not in
 // the consumer directory at all, or in it but with no key registered -
 // either way there's nothing to seal to.
@@ -343,6 +347,10 @@ func (c *Client) QueryAuditLog(ctx context.Context, filter AuditLogFilter) ([]Au
 			return nil, mapError(err)
 		}
 
+		if repeatsAuditLogPage(query, page) {
+			return nil, ErrAuditLogNotPaging
+		}
+
 		for _, e := range page {
 			result = append(result, toAuditLogEntry(e))
 			if filter.Limit != nil && len(result) >= *filter.Limit {
@@ -377,6 +385,12 @@ func auditLogQuery(filter AuditLogFilter, pageLimit int32) hushhush.AuditLogFilt
 	}
 
 	return query
+}
+
+// repeatsAuditLogPage reports whether page still ends at the cursor it was
+// asked to start after, so asking again would never get further.
+func repeatsAuditLogPage(query hushhush.AuditLogFilter, page []hushhush.AuditLogEntry) bool {
+	return query.Cursor != nil && len(page) > 0 && page[len(page)-1].Id == *query.Cursor
 }
 
 // nextAuditLogPage continues query after the entry with id last.

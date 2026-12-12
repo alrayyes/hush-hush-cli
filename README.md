@@ -208,6 +208,9 @@ hush-hush-cli audit-log --object mattermost_deploy_webhook --order desc --limit 
 hush-hush-cli audit-log --sort actor
 ```
 
+Both need hush-hush v3.41.0 or later. An older server ignores `--sort`, and a
+query that has to page stops with an error.
+
 `audit-log filters` lists the actors, callers and object IDs the log holds, so
 you can filter by a value that exists. An actor's `VALUE` is what `--actor`
 takes. `--format json` prints the same three lists as one object:
