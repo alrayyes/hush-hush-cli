@@ -1,6 +1,7 @@
 package client_test
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -311,4 +312,38 @@ func TestQueryAuditLogNewestFirstPagesPastOnePage(t *testing.T) {
 	require.Len(t, entries, 600)
 	require.Equal(t, int64(600), entries[0].ID)
 	require.Equal(t, int64(1), entries[599].ID)
+}
+
+// A server older than 3.41.0 reads order but ignores cursor, so it answers every
+// request with the same first page.
+func TestQueryAuditLogStopsWhenTheServerIgnoresTheCursor(t *testing.T) {
+	t.Parallel()
+
+	for name, limit := range map[string]*int{"no limit": nil, "limit past one page": new(1000)} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			srv, store, token := testserver.New(t)
+			for range 700 {
+				store.RecordAuditEntry(testserver.AuditLogEntry{ObjectID: "secret-1", Action: "read", IP: "10.0.0.1"})
+			}
+
+			old := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				query := r.URL.Query()
+				query.Del("cursor")
+				r.URL.RawQuery = query.Encode()
+				srv.Config.Handler.ServeHTTP(w, r)
+			}))
+			t.Cleanup(old.Close)
+
+			cl, err := client.New(old.URL, token)
+			require.NoError(t, err)
+
+			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+			defer cancel()
+
+			_, err = cl.QueryAuditLog(ctx, client.AuditLogFilter{Order: "desc", Limit: limit})
+			require.ErrorIs(t, err, client.ErrAuditLogNotPaging)
+		})
+	}
 }

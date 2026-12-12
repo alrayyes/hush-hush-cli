@@ -208,6 +208,9 @@ hush-hush-cli audit-log --object mattermost_deploy_webhook --order desc --limit 
 hush-hush-cli audit-log --sort actor
 ```
 
+Both need hush-hush v3.41.0 or later. An older server ignores `--sort`, and a
+query that has to page stops with an error.
+
 Check whether the target server has an admin account bootstrapped yet -
 useful for telling a server with no admin account yet apart from one
 that's just unreachable. No credential is required, and a server with no
