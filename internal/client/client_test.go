@@ -69,7 +69,7 @@ func TestAuthStatusReturnsTheServersBootstrappedValue(t *testing.T) {
 func TestQueryAuditLogFiltersCombineWithAND(t *testing.T) {
 	t.Parallel()
 
-	srv, store, _ := testserver.New(t)
+	srv, store, token := testserver.New(t)
 
 	base := time.Date(2026, 9, 1, 0, 0, 0, 0, time.UTC)
 
@@ -99,7 +99,7 @@ func TestQueryAuditLogFiltersCombineWithAND(t *testing.T) {
 		ActorID: new("tok_abc"), IP: "10.0.0.1", Timestamp: base.Add(-time.Hour),
 	})
 
-	cl, err := client.New(srv.URL, "")
+	cl, err := client.New(srv.URL, token)
 	require.NoError(t, err)
 
 	entries, err := cl.QueryAuditLog(t.Context(), client.AuditLogFilter{
@@ -117,7 +117,7 @@ func TestQueryAuditLogFiltersCombineWithAND(t *testing.T) {
 func TestQueryAuditLogSinglePageReturnsAllMatchingEntries(t *testing.T) {
 	t.Parallel()
 
-	srv, store, _ := testserver.New(t)
+	srv, store, token := testserver.New(t)
 
 	for i := range 10 {
 		store.RecordAuditEntry(testserver.AuditLogEntry{
@@ -126,7 +126,7 @@ func TestQueryAuditLogSinglePageReturnsAllMatchingEntries(t *testing.T) {
 		})
 	}
 
-	cl, err := client.New(srv.URL, "")
+	cl, err := client.New(srv.URL, token)
 	require.NoError(t, err)
 
 	entries, err := cl.QueryAuditLog(t.Context(), client.AuditLogFilter{})
@@ -137,7 +137,7 @@ func TestQueryAuditLogSinglePageReturnsAllMatchingEntries(t *testing.T) {
 func TestQueryAuditLogPagesThroughEveryEntryInOrder(t *testing.T) {
 	t.Parallel()
 
-	srv, store, _ := testserver.New(t)
+	srv, store, token := testserver.New(t)
 
 	const total = 700 // more than the server's 500-per-page cap
 
@@ -148,7 +148,7 @@ func TestQueryAuditLogPagesThroughEveryEntryInOrder(t *testing.T) {
 		})
 	}
 
-	cl, err := client.New(srv.URL, "")
+	cl, err := client.New(srv.URL, token)
 	require.NoError(t, err)
 
 	entries, err := cl.QueryAuditLog(t.Context(), client.AuditLogFilter{})
@@ -163,7 +163,7 @@ func TestQueryAuditLogPagesThroughEveryEntryInOrder(t *testing.T) {
 func TestQueryAuditLogRespectsLimitAcrossPages(t *testing.T) {
 	t.Parallel()
 
-	srv, store, _ := testserver.New(t)
+	srv, store, token := testserver.New(t)
 
 	for i := range 700 {
 		store.RecordAuditEntry(testserver.AuditLogEntry{
@@ -172,7 +172,7 @@ func TestQueryAuditLogRespectsLimitAcrossPages(t *testing.T) {
 		})
 	}
 
-	cl, err := client.New(srv.URL, "")
+	cl, err := client.New(srv.URL, token)
 	require.NoError(t, err)
 
 	entries, err := cl.QueryAuditLog(t.Context(), client.AuditLogFilter{Limit: new(600)})
@@ -183,9 +183,9 @@ func TestQueryAuditLogRespectsLimitAcrossPages(t *testing.T) {
 func TestQueryAuditLogUnexpectedStatusMapsToSentinel(t *testing.T) {
 	t.Parallel()
 
-	srv, _, _ := testserver.New(t)
+	srv, _, token := testserver.New(t)
 
-	cl, err := client.New(srv.URL, "")
+	cl, err := client.New(srv.URL, token)
 	require.NoError(t, err)
 
 	_, err = cl.QueryAuditLog(t.Context(), client.AuditLogFilter{ObjectID: new("Not_Valid!")})
