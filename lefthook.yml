@@ -142,6 +142,13 @@ pre-push:
         - ".golangci.yml"
       run: ./scripts/hook-tool.sh golangci-lint golangci-lint run ./...
 
+    # `run` ignores a key it doesn't know, so a misplaced block does nothing.
+    - name: golangci-lint config verify
+      glob:
+        - ".golangci.yml"
+        - "docker/golangci-lint/Dockerfile"
+      run: ./scripts/hook-tool.sh golangci-lint golangci-lint config verify
+
     # No check-only flag on `go mod edit -fmt`, so the gate is running it
     # again and diffing. A no-op on a go.mod pre-commit already
     # canonicalized; only fails if that got bypassed. Only the edit itself

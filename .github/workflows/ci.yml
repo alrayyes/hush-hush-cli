@@ -92,6 +92,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: ./scripts/test-dependabot-auto-merge.sh && shellcheck scripts/test-dependabot-auto-merge.sh
       # The image docker/golangci-lint pins, run by the same wrapper as the hooks.
+      # `run` ignores a key it doesn't know, so a misplaced block does nothing.
+      - name: golangci-lint config verify
+        run: ./scripts/hook-tool.sh golangci-lint golangci-lint config verify
       - name: golangci-lint fmt
         run: ./scripts/hook-tool.sh golangci-lint golangci-lint fmt --diff
       - name: golangci-lint run
