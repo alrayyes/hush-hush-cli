@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.26.0](https://github.com/alrayyes/hush-hush-cli/compare/v1.25.2...v1.26.0) (2026-12-12)
+
+
+### Features
+
+* add an identity command ([#430](https://github.com/alrayyes/hush-hush-cli/issues/430)) ([6f02c00](https://github.com/alrayyes/hush-hush-cli/commit/6f02c0049234a5a8aed117fd059012d8834250a8))
+* say a token is needed before reading the audit log ([#428](https://github.com/alrayyes/hush-hush-cli/issues/428)) ([46d8889](https://github.com/alrayyes/hush-hush-cli/commit/46d88892e8f2f8d572bb84ee41496668b481ce78))
+
+
+### Bug Fixes
+
+* **deps:** bump github.com/klauspost/compress from 1.18.7 to 1.20.2 ([#424](https://github.com/alrayyes/hush-hush-cli/issues/424)) ([c20b83a](https://github.com/alrayyes/hush-hush-cli/commit/c20b83ad740a6b3b960ae48c24e6f6ed4cba03d3))
+* **deps:** move to hush-hush-go v5 ([#426](https://github.com/alrayyes/hush-hush-cli/issues/426)) ([a0fd675](https://github.com/alrayyes/hush-hush-cli/commit/a0fd6752dd2b0fc07ed3b7abf0c2f90234d0e2a7))
+* **nix:** install every man page ([#419](https://github.com/alrayyes/hush-hush-cli/issues/419)) ([5cc30a0](https://github.com/alrayyes/hush-hush-cli/commit/5cc30a0511fcaa3babf7b3bc63de06008785304e))
+
 ## [1.25.2](https://github.com/alrayyes/hush-hush-cli/compare/v1.25.1...v1.25.2) (2026-12-07)
 
 
