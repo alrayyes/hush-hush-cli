@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.27.0](https://github.com/alrayyes/hush-hush-cli/compare/v1.26.0...v1.27.0) (2026-12-12)
+
+
+### Features
+
+* **audit-log:** sort and reverse the log ([#432](https://github.com/alrayyes/hush-hush-cli/issues/432)) ([31fcda2](https://github.com/alrayyes/hush-hush-cli/commit/31fcda2358fff3b31562f80969329cf2dbbcc24a))
+
 ## [1.26.0](https://github.com/alrayyes/hush-hush-cli/compare/v1.25.2...v1.26.0) (2026-12-12)
 
 
