@@ -53,6 +53,9 @@ expect "the image wrapper runs every job that uses it" "actionlint docker go rel
 expect "a workflow other than ci.yml runs actionlint" "actionlint markdown" .github/workflows/release.yml
 expect "advisory-scan.yml is the scan, not the gate" "actionlint markdown" .github/workflows/advisory-scan.yml
 expect "ci.yml runs everything" "actionlint deps docker docker_build go markdown nix pkgbuild prose release" .github/workflows/ci.yml
+expect "the Dependabot auto-merge test runs actionlint, which runs it" "actionlint" scripts/test-dependabot-auto-merge.sh
+expect "the Dependabot auto-merge workflow runs it too" "actionlint markdown" .github/workflows/dependabot-auto-merge.yml
+expect "the biome config runs the format check" "markdown" biome.json
 expect "an unrelated file runs nothing" "" LICENSE
 expect "no changed files runs nothing" ""
 
@@ -64,6 +67,11 @@ for script in $listed; do
   printf '%s\n' "$script" | sh scripts/changed-paths.sh | grep -qx 'actionlint=true' ||
     { echo "FAIL: $script is shellchecked but a change to it skips actionlint" >&2; fail=1; }
 done
+
+# The actionlint job is the one those two changes start, so it has to hold
+# the test.
+sed -n '/^  actionlint:/,/^  lint:/p' .github/workflows/ci.yml | grep -q 'scripts/test-dependabot-auto-merge\.sh &&' ||
+  { echo "FAIL: ci.yml's actionlint job does not run test-dependabot-auto-merge.sh" >&2; fail=1; }
 
 # An empty change list is only a real answer for a diff; the workflow
 # passes --all for a push, where there is no base to diff against.

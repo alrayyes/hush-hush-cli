@@ -20,7 +20,7 @@ HOOK='^scripts/(test-)?hook-tool\.sh$'
 
 # The other scripts the actionlint job shellchecks. changed-paths.test.sh fails
 # when ci.yml lists one this misses.
-LINTED='^scripts/(vale|lint-vale|lint-ltex|(test-)?lint-commits|(test-)?check-image-pins|(test-)?check-release-excludes|test-secret-scan|(test-)?scan-secrets)\.sh$'
+LINTED='^scripts/(vale|lint-vale|lint-ltex|(test-)?lint-commits|(test-)?check-image-pins|(test-)?check-release-excludes|test-secret-scan|(test-)?scan-secrets|test-dependabot-auto-merge)\.sh$'
 
 # Go source, module files, linter config, and anything the Go jobs read.
 GO='\.go$|^go\.(mod|sum)$|^\.golangci\.yml$'
@@ -61,5 +61,5 @@ group pkgbuild '^(PKGBUILD|\.SRCINFO)$|\.install$'
 group nix "^flake\.(nix|lock)$|^scripts/update-vendor-hash(\.test)?\.sh$|$GO"
 # biome covers every md/yml/yaml file; bun's own files and the
 # markdown/biome config round it out.
-group markdown '\.(md|ya?ml)$|^(package\.json|bun\.lock|\.biomerc\.json|\.biomeignore|\.markdownlint-cli2\.yaml|\.editorconfig)$'
+group markdown '\.(md|ya?ml)$|^(package\.json|bun\.lock|biome\.json|\.biomeignore|\.markdownlint-cli2\.yaml|\.editorconfig)$'
 group prose '\.md$|^styles/|^\.vale\.ini$|^\.ltex\.json$|^scripts/(lint-(vale|ltex)|vale)\.sh$|^docker/(vale|ltex)/'

@@ -86,7 +86,7 @@ pre-push:
       run: ./scripts/scan-secrets.sh outgoing
 
     - name: dependabot-auto-merge-test
-      run: ./scripts/test-dependabot-auto-merge.sh && ./scripts/hook-tool.sh shellcheck scripts/test-dependabot-auto-merge.sh
+      run: ./scripts/test-dependabot-auto-merge.sh
     # Same check as CI's goreleaser-check job (rules/go-releases.md), so a
     # broken .goreleaser.yml fails on the machine that wrote it. The version
     # matches the one CI's goreleaser-action installs.
@@ -193,7 +193,7 @@ pre-push:
         - "*.{md,yml,yaml}"
         - "package.json"
         - "bun.lock"
-        - ".biome*"
+        - "biome.json"
       run: bun run format:check
 
     - name: sort-package-json
@@ -244,7 +244,7 @@ pre-push:
       run: ./scripts/hook-tool.sh actionlint
 
     - name: hook-tool
-      run: ./scripts/test-hook-tool.sh && ./scripts/test-secret-scan.sh && ./scripts/test-scan-secrets.sh && ./scripts/test-lint-commits.sh && ./scripts/hook-tool.sh shellcheck scripts/hook-tool.sh scripts/lint-commits.sh scripts/test-lint-commits.sh scripts/test-hook-tool.sh scripts/test-secret-scan.sh scripts/scan-secrets.sh scripts/test-scan-secrets.sh scripts/vale.sh scripts/lint-vale.sh scripts/lint-ltex.sh scripts/check-image-pins.sh scripts/test-check-image-pins.sh scripts/check-release-excludes.sh scripts/test-check-release-excludes.sh
+      run: ./scripts/test-hook-tool.sh && ./scripts/test-secret-scan.sh && ./scripts/test-scan-secrets.sh && ./scripts/test-lint-commits.sh && ./scripts/hook-tool.sh shellcheck scripts/hook-tool.sh scripts/lint-commits.sh scripts/test-lint-commits.sh scripts/test-hook-tool.sh scripts/test-secret-scan.sh scripts/scan-secrets.sh scripts/test-scan-secrets.sh scripts/vale.sh scripts/lint-vale.sh scripts/lint-ltex.sh scripts/check-image-pins.sh scripts/test-check-image-pins.sh scripts/check-release-excludes.sh scripts/test-check-release-excludes.sh scripts/test-dependabot-auto-merge.sh
 
     # One image at one version everywhere it is pinned (scripts/check-image-pins.sh).
     - name: image pins
