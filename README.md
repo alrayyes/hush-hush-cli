@@ -146,6 +146,14 @@ hush-hush-cli update RELEASE_TOKEN --id 2f0c1c8e-5b1e-4a52-9a53-3d5f0d6a7b11
 hush-hush-cli update RELEASE_TOKEN --consumer homelab/vps-docker
 ```
 
+Read the owner's escrowed public key, the recipient to add when you want the
+owner able to open a secret too. It needs a write token:
+
+```sh
+hush-hush-cli identity
+hush-hush-cli identity --json
+```
+
 Rotate the value, then remove the object once nothing needs it any more:
 
 ```sh
@@ -280,7 +288,7 @@ way to fix it.
 | Flag                       | Environment variable               | config key               | Meaning                                                                                                                                                                                                |
 | -------------------------- | ---------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `--server`                 | `HUSH_HUSH_SERVER`                 | `server`                 | Server base URL. Default `http://localhost:8080`.                                                                                                                                                      |
-| `--token`                  | `HUSH_HUSH_TOKEN`                  | `token`                  | Bearer token, required for `inject`/`update`/`delete`/`audit-log`; also authorizes `get`, taking priority over `--consumer-token` when both are set.                                                   |
+| `--token`                  | `HUSH_HUSH_TOKEN`                  | `token`                  | Bearer token, required for `inject`/`update`/`delete`/`audit-log`/`identity`; also authorizes `get`, taking priority over `--consumer-token` when both are set.                                        |
 | `--token-command`          | `HUSH_HUSH_TOKEN_COMMAND`          | `token_command`          | Command whose trimmed stdout is the token instead - wins over `--token` if both are set.                                                                                                               |
 | `--consumer-token`         | `HUSH_HUSH_CONSUMER_TOKEN`         | `consumer_token`         | Read-only, consumer-scoped bearer token, `get` only - used as a fallback when `--token` isn't set. Minted with `hush-hush-cli token create`.                                                           |
 | `--consumer-token-command` | `HUSH_HUSH_CONSUMER_TOKEN_COMMAND` | `consumer_token_command` | Command whose trimmed stdout is the consumer token instead - wins over `--consumer-token` if both are set.                                                                                             |
@@ -289,7 +297,7 @@ way to fix it.
 | `--identity`               | `HUSH_HUSH_IDENTITY`               | `identity`               | Comma-separated age private keys, for `get`.                                                                                                                                                           |
 | `--identity-command`       | `HUSH_HUSH_IDENTITY_COMMAND`       | `identity_command`       | Command whose trimmed stdout is the identity instead - wins over `--identity` if both are set.                                                                                                         |
 | `--used-by`                | -                                  | -                        | Consumers of the secret (repeatable or comma-separated) on `inject` and `update`; a single consumer to filter by on `list`. With no `--recipients`, the writes resolve each consumer's registered key. |
-| `--json`                   | -                                  | -                        | Print raw JSON instead of a table or plain lines: `list`, `used-by`, `status`, `health`, `consumer list`/`add`/`update` and `token create`/`list`/`rotate`.                                            |
+| `--json`                   | -                                  | -                        | Print raw JSON instead of a table or plain lines: `list`, `used-by`, `identity`, `status`, `health`, `consumer list`/`add`/`update` and `token create`/`list`/`rotate`.                                |
 | `--description`            | -                                  | -                        | Free-text label: set at creation by `inject`, replaced by `edit`.                                                                                                                                      |
 | `--slug`                   | -                                  | -                        | New name for the secret, `edit` only. Moves every variant of the name.                                                                                                                                 |
 | `--id`                     | -                                  | -                        | UUID of one variant of a name that has several, `get`/`update`/`edit`/`delete`/`used-by`. From `list --json`.                                                                                          |
