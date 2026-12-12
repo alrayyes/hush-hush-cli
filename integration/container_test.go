@@ -273,6 +273,16 @@ func TestContainerAuditLogReturnsRecordedEntries(t *testing.T) {
 
 	require.True(t, sawCreate, "expected a create entry")
 	require.True(t, sawRead, "expected a read entry")
+
+	newest, err := cli.AuditLog(t.Context(), readCfg, client.AuditLogFilter{ObjectID: &oid, Order: "desc", Limit: new(1)})
+	require.NoError(t, err)
+	require.Len(t, newest, 1)
+	require.Equal(t, entries[len(entries)-1].ID, newest[0].ID)
+
+	byAction, err := cli.AuditLog(t.Context(), readCfg, client.AuditLogFilter{ObjectID: &oid, Sort: "action"})
+	require.NoError(t, err)
+	require.Len(t, byAction, len(entries))
+	require.Equal(t, "create", byAction[0].Action)
 }
 
 // TestContainerRejectsBadToken proves the real server's 401 semantics map

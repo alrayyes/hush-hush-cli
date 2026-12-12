@@ -10,6 +10,7 @@
 package testserver
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
@@ -779,6 +780,9 @@ type AuditLogFilter struct {
 	To       *time.Time
 	After    *int64
 	Limit    *int32
+	Sort     string
+	Order    string
+	Cursor   *int64
 }
 
 // RecordAuditEntry appends entry to the audit log, assigning it the next
@@ -802,7 +806,8 @@ func (s *Store) RecordAuditEntry(entry AuditLogEntry) AuditLogEntry {
 	return entry
 }
 
-// QueryAuditLog returns entries matching filter, oldest first, one page at
+// QueryAuditLog returns entries matching filter, oldest first unless Sort or
+// Order say otherwise, one page at
 // a time - default page size 50, capped at 500, matching
 // api/openapi.yaml's own defaults. Returns ErrInvalidFilter for an
 // ObjectID that doesn't match the real server's id pattern.
@@ -820,12 +825,25 @@ func (s *Store) QueryAuditLog(_ context.Context, filter AuditLogFilter) ([]Audit
 		return nil, fmt.Errorf("%w: limit %d out of range [1, 500]", ErrInvalidFilter, limit)
 	}
 
+	compare, err := auditLogCompare(filter)
+	if err != nil {
+		return nil, err
+	}
+
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	entries := slices.Clone(s.auditLog)
+	slices.SortFunc(entries, compare)
+
+	from, err := auditLogCursorEntry(entries, filter)
+	if err != nil {
+		return nil, err
+	}
+
 	result := make([]AuditLogEntry, 0, limit)
-	for _, e := range s.auditLog {
-		if !auditLogEntryMatches(e, filter) {
+	for _, e := range entries {
+		if !auditLogEntryMatches(e, filter) || (from != nil && compare(e, *from) <= 0) {
 			continue
 		}
 
@@ -836,6 +854,79 @@ func (s *Store) QueryAuditLog(_ context.Context, filter AuditLogFilter) ([]Audit
 	}
 
 	return result, nil
+}
+
+// auditLogCompare is the order GET /audit-log's sort and order parameters
+// give: the column, then the entry id, both reversed by desc.
+func auditLogCompare(filter AuditLogFilter) (func(a, b AuditLogEntry) int, error) {
+	columns := map[string]func(AuditLogEntry) string{
+		"":          func(AuditLogEntry) string { return "" },
+		"object_id": func(e AuditLogEntry) string { return e.ObjectID },
+		"action":    func(e AuditLogEntry) string { return e.Action },
+		"actor":     auditActorLabel,
+	}
+
+	column, ok := columns[filter.Sort]
+	if !ok {
+		return nil, fmt.Errorf("%w: sort %q", ErrInvalidFilter, filter.Sort)
+	}
+
+	sign := 1
+
+	switch filter.Order {
+	case "", "asc":
+	case "desc":
+		sign = -1
+	default:
+		return nil, fmt.Errorf("%w: order %q", ErrInvalidFilter, filter.Order)
+	}
+
+	return func(a, b AuditLogEntry) int {
+		return sign * cmp.Or(cmp.Compare(column(a), column(b)), cmp.Compare(a.ID, b.ID))
+	}, nil
+}
+
+// auditLogCursorEntry is the entry a page continues after. With no sort only
+// the id matters; with one, an id naming no entry has no place in the order.
+func auditLogCursorEntry(entries []AuditLogEntry, filter AuditLogFilter) (*AuditLogEntry, error) {
+	if filter.Cursor == nil {
+		return nil, nil //nolint:nilnil // no cursor, so no entry to continue after
+	}
+
+	if filter.Sort == "" {
+		return &AuditLogEntry{ID: *filter.Cursor}, nil
+	}
+
+	i := slices.IndexFunc(entries, func(e AuditLogEntry) bool { return e.ID == *filter.Cursor })
+	if i < 0 {
+		return nil, fmt.Errorf("%w: cursor %d names no entry", ErrInvalidFilter, *filter.Cursor)
+	}
+
+	return &entries[i], nil
+}
+
+// auditActorLabel is how the server names an entry's verified actor, which is
+// also what sort=actor orders by.
+func auditActorLabel(e AuditLogEntry) string {
+	var actorType, actorID string
+	if e.ActorType != nil {
+		actorType = *e.ActorType
+	}
+
+	if e.ActorID != nil {
+		actorID = *e.ActorID
+	}
+
+	switch actorType {
+	case "session":
+		return "admin"
+	case "token":
+		return "token:" + actorID
+	case "consumer_token":
+		return "consumer-token:" + actorID
+	default:
+		return "none"
+	}
 }
 
 // auditLogEntryMatches reports whether e satisfies every filter field
@@ -1724,8 +1815,41 @@ func handleQueryAuditLog(s *Store) http.HandlerFunc {
 	}
 }
 
+func parseAuditLogID(q url.Values, name string) (*int64, error) {
+	v := q.Get(name)
+	if v == "" {
+		return nil, nil //nolint:nilnil // an unset cursor is not an error
+	}
+
+	id, err := strconv.ParseInt(v, 10, 64)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", name, err)
+	}
+
+	return &id, nil
+}
+
+func parseAuditLogTime(q url.Values, name string) (*time.Time, error) {
+	v := q.Get(name)
+	if v == "" {
+		return nil, nil //nolint:nilnil // an unset bound is not an error
+	}
+
+	t, err := time.Parse(time.RFC3339, v)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", name, err)
+	}
+
+	return &t, nil
+}
+
 func parseAuditLogFilter(q url.Values) (AuditLogFilter, error) {
-	var filter AuditLogFilter
+	filter := AuditLogFilter{Sort: q.Get("sort"), Order: q.Get("order")}
+
+	var err error
+	if filter.Cursor, err = parseAuditLogID(q, "cursor"); err != nil {
+		return filter, err
+	}
 
 	if v := q.Get("object_id"); v != "" {
 		filter.ObjectID = &v
@@ -1739,31 +1863,16 @@ func parseAuditLogFilter(q url.Values) (AuditLogFilter, error) {
 		filter.Actor = &v
 	}
 
-	if v := q.Get("from"); v != "" {
-		t, err := time.Parse(time.RFC3339, v)
-		if err != nil {
-			return filter, fmt.Errorf("from: %w", err)
-		}
-
-		filter.From = &t
+	if filter.From, err = parseAuditLogTime(q, "from"); err != nil {
+		return filter, err
 	}
 
-	if v := q.Get("to"); v != "" {
-		t, err := time.Parse(time.RFC3339, v)
-		if err != nil {
-			return filter, fmt.Errorf("to: %w", err)
-		}
-
-		filter.To = &t
+	if filter.To, err = parseAuditLogTime(q, "to"); err != nil {
+		return filter, err
 	}
 
-	if v := q.Get("after"); v != "" {
-		after, err := strconv.ParseInt(v, 10, 64)
-		if err != nil {
-			return filter, fmt.Errorf("after: %w", err)
-		}
-
-		filter.After = &after
+	if filter.After, err = parseAuditLogID(q, "after"); err != nil {
+		return filter, err
 	}
 
 	if v := q.Get("limit"); v != "" {

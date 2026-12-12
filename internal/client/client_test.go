@@ -1,6 +1,8 @@
 package client_test
 
 import (
+	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -260,4 +262,88 @@ func TestConflictWithNoBodyIsJustAlreadyExists(t *testing.T) {
 	_, err = cl.Update(t.Context(), "X", []byte("v"), nil, nil, false)
 	require.ErrorIs(t, err, client.ErrAlreadyExists)
 	require.EqualError(t, err, client.ErrAlreadyExists.Error())
+}
+
+func TestQueryAuditLogSortedPagesPastOnePageWithoutRepeatingOrLosingAnEntry(t *testing.T) {
+	t.Parallel()
+
+	srv, store, token := testserver.New(t)
+	for i := range 1100 {
+		store.RecordAuditEntry(testserver.AuditLogEntry{
+			ObjectID: fmt.Sprintf("secret-%d", i%3), Action: "read", IP: "10.0.0.1",
+		})
+	}
+
+	cl, err := client.New(srv.URL, token)
+	require.NoError(t, err)
+
+	entries, err := cl.QueryAuditLog(t.Context(), client.AuditLogFilter{Sort: "object_id", Order: "desc"})
+	require.NoError(t, err)
+	require.Len(t, entries, 1100)
+
+	seen := map[int64]bool{}
+	for i, e := range entries {
+		require.False(t, seen[e.ID], "entry %d repeated", e.ID)
+		seen[e.ID] = true
+
+		if i == 0 {
+			continue
+		}
+
+		prev := entries[i-1]
+		require.True(t, prev.ObjectID > e.ObjectID || (prev.ObjectID == e.ObjectID && prev.ID > e.ID),
+			"out of order at %d", i)
+	}
+}
+
+func TestQueryAuditLogNewestFirstPagesPastOnePage(t *testing.T) {
+	t.Parallel()
+
+	srv, store, token := testserver.New(t)
+	for range 600 {
+		store.RecordAuditEntry(testserver.AuditLogEntry{ObjectID: "secret-1", Action: "read", IP: "10.0.0.1"})
+	}
+
+	cl, err := client.New(srv.URL, token)
+	require.NoError(t, err)
+
+	entries, err := cl.QueryAuditLog(t.Context(), client.AuditLogFilter{Order: "desc"})
+	require.NoError(t, err)
+	require.Len(t, entries, 600)
+	require.Equal(t, int64(600), entries[0].ID)
+	require.Equal(t, int64(1), entries[599].ID)
+}
+
+// A server older than 3.41.0 reads order but ignores cursor, so it answers every
+// request with the same first page.
+func TestQueryAuditLogStopsWhenTheServerIgnoresTheCursor(t *testing.T) {
+	t.Parallel()
+
+	for name, limit := range map[string]*int{"no limit": nil, "limit past one page": new(1000)} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			srv, store, token := testserver.New(t)
+			for range 700 {
+				store.RecordAuditEntry(testserver.AuditLogEntry{ObjectID: "secret-1", Action: "read", IP: "10.0.0.1"})
+			}
+
+			old := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				query := r.URL.Query()
+				query.Del("cursor")
+				r.URL.RawQuery = query.Encode()
+				srv.Config.Handler.ServeHTTP(w, r)
+			}))
+			t.Cleanup(old.Close)
+
+			cl, err := client.New(old.URL, token)
+			require.NoError(t, err)
+
+			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+			defer cancel()
+
+			_, err = cl.QueryAuditLog(ctx, client.AuditLogFilter{Order: "desc", Limit: limit})
+			require.ErrorIs(t, err, client.ErrAuditLogNotPaging)
+		})
+	}
 }

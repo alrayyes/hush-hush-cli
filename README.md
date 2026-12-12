@@ -199,6 +199,18 @@ ID); `--caller` restricts to entries recorded with a given self-presented
 to fetch them; with no `--limit`, every matching entry prints. There is no
 `--follow` - this is a bounded query, run it again to see what's new.
 
+Entries print oldest first. `--order desc` reverses that, and `--sort object_id`,
+`action` or `actor` groups by that column instead. Both apply to the whole log,
+not just the page fetched:
+
+```sh
+hush-hush-cli audit-log --object mattermost_deploy_webhook --order desc --limit 3
+hush-hush-cli audit-log --sort actor
+```
+
+Both need hush-hush v3.41.0 or later. An older server ignores `--sort`, and a
+query that has to page stops with an error.
+
 Check whether the target server has an admin account bootstrapped yet -
 useful for telling a server with no admin account yet apart from one
 that's just unreachable. No credential is required, and a server with no
