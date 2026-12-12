@@ -147,7 +147,9 @@ scripts, tool pins, specs and test-only packages. It matches directory
 prefixes only, so it can't skip a single file, and
 `scripts/check-release-excludes.sh` fails if one is listed. For a root
 file such as `README.md`, `lefthook.yml` or a lock file, and for
-`*_test.go`, the commit type decides, so a `fix:` that touches only
-`README.md` does release. Use `docs:`, `test:`, `ci:`, `build:` or
-`chore:`, and keep `feat:`, `fix:` and `perf:` for a change to something
-that ships.
+`*_test.go`, the commit type decides, so without a check a `fix:` that touches only
+`README.md` would release. `scripts/check-release-type.sh` rejects a
+`feat:`, `fix:` or `perf:` that changes nothing that ships, in the
+`commit-msg` hook, on every commit in CI, and on the pull request title. Use
+`docs:`, `test:`, `ci:`, `build:` or `chore:` there. The hook sees only what's
+staged, so to amend a `fix:` with docs alone, commit with `--fixup` instead.

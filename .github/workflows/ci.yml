@@ -81,7 +81,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: ./scripts/hook-tool.sh actionlint
       # The wrapper the hooks run their images through, and the shellcheck image that lints it.
-      - run: ./scripts/test-hook-tool.sh && ./scripts/test-secret-scan.sh && ./scripts/test-scan-secrets.sh && ./scripts/test-dependabot-auto-merge.sh && ./scripts/hook-tool.sh shellcheck scripts/hook-tool.sh scripts/lint-commits.sh scripts/test-lint-commits.sh scripts/test-hook-tool.sh scripts/test-secret-scan.sh scripts/scan-secrets.sh scripts/test-scan-secrets.sh scripts/vale.sh scripts/lint-vale.sh scripts/lint-ltex.sh scripts/check-image-pins.sh scripts/test-check-image-pins.sh scripts/check-release-excludes.sh scripts/test-check-release-excludes.sh scripts/test-dependabot-auto-merge.sh
+      - run: ./scripts/test-hook-tool.sh && ./scripts/test-secret-scan.sh && ./scripts/test-scan-secrets.sh && ./scripts/test-dependabot-auto-merge.sh && ./scripts/hook-tool.sh shellcheck scripts/hook-tool.sh scripts/lint-commits.sh scripts/test-lint-commits.sh scripts/test-hook-tool.sh scripts/test-secret-scan.sh scripts/scan-secrets.sh scripts/test-scan-secrets.sh scripts/vale.sh scripts/lint-vale.sh scripts/lint-ltex.sh scripts/check-image-pins.sh scripts/test-check-image-pins.sh scripts/check-release-excludes.sh scripts/test-check-release-excludes.sh scripts/test-dependabot-auto-merge.sh scripts/check-release-type.sh scripts/test-check-release-type.sh
 
   lint:
     needs: changes
@@ -465,6 +465,7 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
+      - run: ./scripts/test-check-release-type.sh
       - run: ./scripts/test-lint-commits.sh
       - name: commitlint
         run: ./scripts/lint-commits.sh "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
