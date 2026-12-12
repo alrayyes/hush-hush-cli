@@ -54,7 +54,7 @@ jobs:
           sh scripts/test-check-image-pins.sh
           sh scripts/check-image-pins.sh
           # release-please silently ignores an excluded path that isn't a directory.
-          sh scripts/test-check-release-excludes.sh scripts/check-release-type.sh scripts/test-check-release-type.sh
+          sh scripts/test-check-release-excludes.sh
           sh scripts/check-release-excludes.sh
       # A push to main has no base to diff against, so everything runs.
       - name: Classify the changed files
