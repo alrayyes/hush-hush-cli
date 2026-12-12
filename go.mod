@@ -5,7 +5,7 @@ go 1.27.2
 require (
 	filippo.io/age v1.4.0
 	github.com/adrg/xdg v0.5.3
-	github.com/alrayyes/hush-hush-go/v4 v4.7.15
+	github.com/alrayyes/hush-hush-go/v5 v5.1.0
 	github.com/google/uuid v1.6.0
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/viper v1.21.0

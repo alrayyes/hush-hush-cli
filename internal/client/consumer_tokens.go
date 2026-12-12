@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	hushhush "github.com/alrayyes/hush-hush-go/v4"
+	hushhush "github.com/alrayyes/hush-hush-go/v5"
 )
 
 // ErrConsumerTokenNotFound is returned by RotateConsumerToken and
