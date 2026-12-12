@@ -52,6 +52,8 @@ archives:
         dst: man1/hush-hush-cli.1
       - src: manpages/hush-hush-cli-audit-log.1
         dst: man1/hush-hush-cli-audit-log.1
+      - src: manpages/hush-hush-cli-audit-log-filters.1
+        dst: man1/hush-hush-cli-audit-log-filters.1
       - src: manpages/hush-hush-cli-consumer-add.1
         dst: man1/hush-hush-cli-consumer-add.1
       - src: manpages/hush-hush-cli-consumer-delete.1
@@ -117,6 +119,8 @@ nfpms:
         dst: /usr/share/man/man1/hush-hush-cli.1
       - src: manpages/hush-hush-cli-audit-log.1
         dst: /usr/share/man/man1/hush-hush-cli-audit-log.1
+      - src: manpages/hush-hush-cli-audit-log-filters.1
+        dst: /usr/share/man/man1/hush-hush-cli-audit-log-filters.1
       - src: manpages/hush-hush-cli-consumer-add.1
         dst: /usr/share/man/man1/hush-hush-cli-consumer-add.1
       - src: manpages/hush-hush-cli-consumer-delete.1

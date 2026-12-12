@@ -49,3 +49,38 @@ func AuditLogTable(out io.Writer, entries []client.AuditLogEntry) error {
 
 	return nil
 }
+
+// AuditLogFilterOptionsJSON prints the filterable values as one JSON object.
+func AuditLogFilterOptionsJSON(out io.Writer, options client.AuditLogFilterOptions) error {
+	if err := json.NewEncoder(out).Encode(options); err != nil {
+		return fmt.Errorf("write audit-log filters as json: %w", err)
+	}
+
+	return nil
+}
+
+// AuditLogFilterOptionsTable prints the three lists one after another. An
+// actor's value is what --actor takes, so it comes first.
+func AuditLogFilterOptionsTable(out io.Writer, options client.AuditLogFilterOptions) error {
+	w := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
+
+	lines := []string{"ACTORS", "VALUE\tLABEL"}
+	for _, a := range options.Actors {
+		lines = append(lines, a.Value+"\t"+a.Label)
+	}
+
+	lines = append(append(lines, "", "CALLERS"), options.Callers...)
+	lines = append(append(lines, "", "OBJECT IDS"), options.ObjectIDs...)
+
+	for _, line := range lines {
+		if _, err := fmt.Fprintln(w, line); err != nil {
+			return fmt.Errorf("write audit-log filters line: %w", err)
+		}
+	}
+
+	if err := w.Flush(); err != nil {
+		return fmt.Errorf("flush audit-log filters table: %w", err)
+	}
+
+	return nil
+}

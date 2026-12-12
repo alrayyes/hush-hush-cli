@@ -390,6 +390,41 @@ func nextAuditLogPage(query *hushhush.AuditLogFilter, last int64) {
 	query.Cursor = &last
 }
 
+// AuditLogFilterOptions is every value the log holds that QueryAuditLog can be
+// filtered by. JSON tags match api/openapi.yaml's AuditLogFilterOptions.
+type AuditLogFilterOptions struct {
+	ObjectIDs []string           `json:"object_ids"`
+	Actors    []AuditActorOption `json:"actors"`
+	Callers   []string           `json:"callers"`
+}
+
+// AuditActorOption is one verified actor: Value is what the actor filter
+// takes, Label is what to show for it.
+type AuditActorOption struct {
+	Value string `json:"value"`
+	Label string `json:"label"`
+}
+
+// AuditLogFilterOptions returns the object ids, actors and callers the audit
+// log holds. None of the three lists is ever nil.
+func (c *Client) AuditLogFilterOptions(ctx context.Context) (AuditLogFilterOptions, error) {
+	options, err := c.sdk.AuditLogFilterOptions(ctx)
+	if err != nil {
+		return AuditLogFilterOptions{}, mapError(err)
+	}
+
+	result := AuditLogFilterOptions{
+		ObjectIDs: append([]string{}, options.ObjectIds...),
+		Actors:    make([]AuditActorOption, 0, len(options.Actors)),
+		Callers:   append([]string{}, options.Callers...),
+	}
+	for _, a := range options.Actors {
+		result.Actors = append(result.Actors, AuditActorOption{Value: a.Value, Label: a.Label})
+	}
+
+	return result, nil
+}
+
 func toAuditLogEntry(e hushhush.AuditLogEntry) AuditLogEntry {
 	entry := AuditLogEntry{
 		ID:        e.Id,

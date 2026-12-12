@@ -113,6 +113,24 @@ request. `--limit` applies to the entries in the chosen order.
 - **THEN** the command fails with an error naming the value and makes no
   request to the server
 
+### Requirement: Listing the filterable values
+
+`audit-log filters` SHALL print the actors, callers and object ids the audit
+log holds, with the value each actor is filtered by. With `--format json` it
+SHALL print them as one object with `actors`, `callers` and `object_ids`
+arrays, empty ones as `[]`. It SHALL require a write token and accept only
+`table` or `json` as a format.
+
+#### Scenario: Default output
+
+- **WHEN** `audit-log filters` runs
+- **THEN** all three lists are printed
+
+#### Scenario: JSON output
+
+- **WHEN** `audit-log filters --format json` runs
+- **THEN** stdout is one JSON object holding the three lists
+
 ### Requirement: --limit caps the number of entries returned
 
 With `--limit N` given, `audit-log` SHALL print at most N matching

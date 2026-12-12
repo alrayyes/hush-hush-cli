@@ -49,6 +49,7 @@
             $out/bin/hush-hush-cli man manpages
             installManPage manpages/hush-hush-cli.1
             installManPage manpages/hush-hush-cli-audit-log.1
+            installManPage manpages/hush-hush-cli-audit-log-filters.1
             installManPage manpages/hush-hush-cli-consumer-add.1
             installManPage manpages/hush-hush-cli-consumer-delete.1
             installManPage manpages/hush-hush-cli-consumer-list.1

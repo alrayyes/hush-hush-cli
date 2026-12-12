@@ -856,6 +856,57 @@ func (s *Store) QueryAuditLog(_ context.Context, filter AuditLogFilter) ([]Audit
 	return result, nil
 }
 
+// AuditLogFilterOptions mirrors GET /audit-log/filter-options' response.
+type AuditLogFilterOptions struct {
+	ObjectIDs []string           `json:"object_ids"`
+	Actors    []AuditActorOption `json:"actors"`
+	Callers   []string           `json:"callers"`
+}
+
+// AuditActorOption is one verified actor in AuditLogFilterOptions.
+type AuditActorOption struct {
+	Value string `json:"value"`
+	Label string `json:"label"`
+}
+
+// AuditLogFilterOptions returns every distinct object id, actor and caller in
+// the log, sorted.
+func (s *Store) AuditLogFilterOptions() AuditLogFilterOptions {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	var objectIDs, callers []string
+
+	actors := []AuditActorOption{}
+
+	for _, e := range s.auditLog {
+		objectIDs = append(objectIDs, e.ObjectID)
+
+		if e.Caller != nil {
+			callers = append(callers, *e.Caller)
+		}
+
+		option := AuditActorOption{Value: "none", Label: auditActorLabel(e)}
+		if option.Label != "none" && e.ActorID != nil {
+			option.Value = *e.ActorID
+		}
+
+		if !slices.Contains(actors, option) {
+			actors = append(actors, option)
+		}
+	}
+
+	slices.SortFunc(actors, func(a, b AuditActorOption) int { return cmp.Compare(a.Label, b.Label) })
+
+	return AuditLogFilterOptions{ObjectIDs: distinct(objectIDs), Actors: actors, Callers: distinct(callers)}
+}
+
+func distinct(values []string) []string {
+	slices.Sort(values)
+
+	return append([]string{}, slices.Compact(values)...)
+}
+
 // auditLogCompare is the order GET /audit-log's sort and order parameters
 // give: the column, then the entry id, both reversed by desc.
 func auditLogCompare(filter AuditLogFilter) (func(a, b AuditLogEntry) int, error) {
@@ -1273,6 +1324,9 @@ func newMux(s *Store) *http.ServeMux {
 	mux.HandleFunc("DELETE /objects/{id}", requireWriteToken(s, handleDeleteObject(s)))
 	mux.HandleFunc("GET /objects/{id}/used-by", handleGetObjectUsedBy(s))
 	mux.HandleFunc("GET /audit-log", requireWriteToken(s, handleQueryAuditLog(s)))
+	mux.HandleFunc("GET /audit-log/filter-options", requireWriteToken(s, func(w http.ResponseWriter, _ *http.Request) {
+		writeJSON(w, http.StatusOK, s.AuditLogFilterOptions())
+	}))
 	mux.HandleFunc("GET /healthz", handleHealth(s))
 	mux.HandleFunc("GET /auth/status", handleAuthStatus(s))
 	mux.HandleFunc("GET /auth/identity", requireWriteToken(s, handleAuthIdentity(s)))

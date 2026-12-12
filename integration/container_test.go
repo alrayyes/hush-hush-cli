@@ -283,6 +283,11 @@ func TestContainerAuditLogReturnsRecordedEntries(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, byAction, len(entries))
 	require.Equal(t, "create", byAction[0].Action)
+
+	options, err := cli.AuditLogFilterOptions(t.Context(), readCfg)
+	require.NoError(t, err)
+	require.Contains(t, options.ObjectIDs, objectID)
+	require.NotEmpty(t, options.Actors)
 }
 
 // TestContainerRejectsBadToken proves the real server's 401 semantics map

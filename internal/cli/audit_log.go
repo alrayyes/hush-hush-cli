@@ -23,3 +23,18 @@ func AuditLog(ctx context.Context, cfg Config, filter client.AuditLogFilter) ([]
 
 	return entries, nil
 }
+
+// AuditLogFilterOptions returns the values the audit log can be filtered by.
+func AuditLogFilterOptions(ctx context.Context, cfg Config) (client.AuditLogFilterOptions, error) {
+	cl, err := cfg.newClient()
+	if err != nil {
+		return client.AuditLogFilterOptions{}, err
+	}
+
+	options, err := cl.AuditLogFilterOptions(ctx)
+	if err != nil {
+		return client.AuditLogFilterOptions{}, fmt.Errorf("query audit log filter options: %w", err)
+	}
+
+	return options, nil
+}
