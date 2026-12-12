@@ -69,6 +69,10 @@ and in `lefthook.yml` for the hook; a new job needs a group in the first,
 a case in `scripts/changed-paths.test.sh` and a matching glob in the
 second. `commits`, `secrets` and `check` always run.
 
+Both hooks scan for secrets (`scripts/scan-secrets.sh`):
+`pre-commit` reads the staged changes, `pre-push` the commits the upstream
+doesn't have yet, or the remote's default branch doesn't for a new branch.
+
 The `pre-commit` hook judges only what the commit contains. Every job gets the
 staged file list (or reads the staged Dockerfile from the index), so a
 half-finished file elsewhere in the tree can't fail, rewrite, or join your
