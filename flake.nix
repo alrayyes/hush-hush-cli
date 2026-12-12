@@ -26,7 +26,7 @@
 
           # Resolved by actually building, not guessed - there's no way to
           # compute it without one (rules/packaging.md).
-          vendorHash = "sha256-0FAsygbDh+WeUAkupO0N9GItzHQf2DTQluEMFAvYBuA=";
+          vendorHash = "sha256-JFWYDYvsBx72h0cKiwZwhvchmk0Ba9YMDoqm9YrTWFc=";
 
           subPackages = [ "cmd/hush-hush-cli" ];
 
