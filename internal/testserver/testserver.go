@@ -1181,7 +1181,7 @@ func newMux(s *Store) *http.ServeMux {
 	mux.HandleFunc("PATCH /objects/{id}", requireWriteToken(s, handlePatchObject(s)))
 	mux.HandleFunc("DELETE /objects/{id}", requireWriteToken(s, handleDeleteObject(s)))
 	mux.HandleFunc("GET /objects/{id}/used-by", handleGetObjectUsedBy(s))
-	mux.HandleFunc("GET /audit-log", handleQueryAuditLog(s))
+	mux.HandleFunc("GET /audit-log", requireWriteToken(s, handleQueryAuditLog(s)))
 	mux.HandleFunc("GET /healthz", handleHealth(s))
 	mux.HandleFunc("GET /auth/status", handleAuthStatus(s))
 	mux.HandleFunc("GET /auth/identity", requireWriteToken(s, handleAuthIdentity(s)))
@@ -1702,8 +1702,8 @@ func handlePurgeConsumerToken(s *Store) http.HandlerFunc {
 	}
 }
 
-// handleQueryAuditLog is unauthenticated, matching hush-hush-go's own
-// QueryAuditLog doc comment ("No credential is required").
+// handleQueryAuditLog takes a write token, like the real server's
+// GET /audit-log: newMux wraps it in requireWriteToken.
 func handleQueryAuditLog(s *Store) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		filter, err := parseAuditLogFilter(r.URL.Query())

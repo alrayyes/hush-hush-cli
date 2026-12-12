@@ -104,7 +104,7 @@ func TestListObjectsFiltersByUsedBy(t *testing.T) {
 	require.JSONEq(t, `[{"slug":"matched","used_by":["homelab/vps-docker"],"tags":[]}]`, withoutAuditFields(t, getObjects(t, srv.URL, token, "homelab/vps-docker")))
 }
 
-func TestQueryAuditLogRequiresNoToken(t *testing.T) {
+func TestQueryAuditLogRequiresAWriteToken(t *testing.T) {
 	t.Parallel()
 
 	srv, _, _ := testserver.New(t)
@@ -113,24 +113,25 @@ func TestQueryAuditLogRequiresNoToken(t *testing.T) {
 	require.NoError(t, err)
 	defer func() { _ = resp.Body.Close() }()
 
-	require.Equal(t, http.StatusOK, resp.StatusCode)
+	require.Equal(t, http.StatusUnauthorized, resp.StatusCode)
 }
 
 func TestQueryAuditLogEmptyLogReturnsEmptyArray(t *testing.T) {
 	t.Parallel()
 
-	srv, _, _ := testserver.New(t)
+	srv, _, token := testserver.New(t)
 
-	require.JSONEq(t, "[]", getAuditLog(t, srv.URL, ""))
+	require.JSONEq(t, "[]", getAuditLog(t, srv.URL, token, ""))
 }
 
 func TestQueryAuditLogRejectsAnInvalidObjectID(t *testing.T) {
 	t.Parallel()
 
-	srv, _, _ := testserver.New(t)
+	srv, _, token := testserver.New(t)
 
 	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, srv.URL+"/audit-log?object_id=Not_Valid!", nil)
 	require.NoError(t, err)
+	req.Header.Set("Authorization", "Bearer "+token)
 
 	resp, err := http.DefaultClient.Do(req)
 	require.NoError(t, err)
@@ -142,11 +143,11 @@ func TestQueryAuditLogRejectsAnInvalidObjectID(t *testing.T) {
 func TestQueryAuditLogObjectIDIsCaseSensitive(t *testing.T) {
 	t.Parallel()
 
-	srv, store, _ := testserver.New(t)
+	srv, store, token := testserver.New(t)
 	store.RecordAuditEntry(testserver.AuditLogEntry{ObjectID: "Api_Token", Action: "read", IP: "10.0.0.1"})
 	store.RecordAuditEntry(testserver.AuditLogEntry{ObjectID: "api_token", Action: "create", IP: "10.0.0.2"})
 
-	body := getAuditLog(t, srv.URL, "object_id=Api_Token")
+	body := getAuditLog(t, srv.URL, token, "object_id=Api_Token")
 
 	require.Contains(t, body, `"object_id":"Api_Token"`)
 	require.NotContains(t, body, `"object_id":"api_token"`)
@@ -155,11 +156,12 @@ func TestQueryAuditLogObjectIDIsCaseSensitive(t *testing.T) {
 func TestQueryAuditLogObjectIDMustStartWithALetterOrDigit(t *testing.T) {
 	t.Parallel()
 
-	srv, _, _ := testserver.New(t)
+	srv, _, token := testserver.New(t)
 
 	for _, id := range []string{"_token", "-token"} {
 		req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, srv.URL+"/audit-log?object_id="+id, nil)
 		require.NoError(t, err)
+		req.Header.Set("Authorization", "Bearer "+token)
 
 		resp, err := http.DefaultClient.Do(req)
 		require.NoError(t, err)
@@ -615,7 +617,7 @@ func deleteConsumer(t *testing.T, baseURL, token, name string) *http.Response {
 	return resp
 }
 
-func getAuditLog(t *testing.T, baseURL, query string) string {
+func getAuditLog(t *testing.T, baseURL, token, query string) string {
 	t.Helper()
 
 	url := baseURL + "/audit-log"
@@ -625,6 +627,7 @@ func getAuditLog(t *testing.T, baseURL, query string) string {
 
 	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, url, nil)
 	require.NoError(t, err)
+	req.Header.Set("Authorization", "Bearer "+token)
 
 	resp, err := http.DefaultClient.Do(req)
 	require.NoError(t, err)

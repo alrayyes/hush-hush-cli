@@ -13,13 +13,13 @@ import (
 func TestAuditLogPassesTheGivenFilterThrough(t *testing.T) {
 	t.Parallel()
 
-	srv, store, _ := newTestServer(t)
+	srv, store, token := newTestServer(t)
 
 	objectID := "secret-1"
 	store.RecordAuditEntry(testserver.AuditLogEntry{ObjectID: objectID, Action: "read", IP: "10.0.0.1"})
 	store.RecordAuditEntry(testserver.AuditLogEntry{ObjectID: "secret-2", Action: "read", IP: "10.0.0.1"})
 
-	cfg := cli.Config{Server: srv.URL}
+	cfg := cli.Config{Server: srv.URL, Token: token}
 	entries, err := cli.AuditLog(context.Background(), cfg, client.AuditLogFilter{ObjectID: &objectID})
 	require.NoError(t, err)
 	require.Len(t, entries, 1)
@@ -29,9 +29,9 @@ func TestAuditLogPassesTheGivenFilterThrough(t *testing.T) {
 func TestAuditLogEmptyLogReturnsEmptySlice(t *testing.T) {
 	t.Parallel()
 
-	srv, _, _ := newTestServer(t)
+	srv, _, token := newTestServer(t)
 
-	cfg := cli.Config{Server: srv.URL}
+	cfg := cli.Config{Server: srv.URL, Token: token}
 	entries, err := cli.AuditLog(context.Background(), cfg, client.AuditLogFilter{})
 	require.NoError(t, err)
 	require.Empty(t, entries)

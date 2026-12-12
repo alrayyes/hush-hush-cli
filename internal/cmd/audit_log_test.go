@@ -25,7 +25,7 @@ func TestAuditLogHelpListsEverySevenFlag(t *testing.T) {
 func TestAuditLogRejectsAnUnknownFormatBeforeAnyRequest(t *testing.T) {
 	t.Parallel()
 
-	root := newRoot(t, "http://127.0.0.1:1", "") // unreachable - a request here would fail differently
+	root := newRoot(t, "http://127.0.0.1:1", "a-token") // unreachable - a request here would fail differently
 	root.SetArgs([]string{"audit-log", "--format", "xml"})
 
 	err := root.Execute()
@@ -36,7 +36,7 @@ func TestAuditLogRejectsAnUnknownFormatBeforeAnyRequest(t *testing.T) {
 func TestAuditLogRejectsAMalformedSinceBeforeAnyRequest(t *testing.T) {
 	t.Parallel()
 
-	root := newRoot(t, "http://127.0.0.1:1", "") // unreachable - a request here would fail differently
+	root := newRoot(t, "http://127.0.0.1:1", "a-token") // unreachable - a request here would fail differently
 	root.SetArgs([]string{"audit-log", "--since", "not-a-date"})
 
 	err := root.Execute()
@@ -47,12 +47,12 @@ func TestAuditLogRejectsAMalformedSinceBeforeAnyRequest(t *testing.T) {
 func TestAuditLogNoFiltersReturnsEverything(t *testing.T) {
 	t.Parallel()
 
-	srv, store, _ := testserver.New(t)
+	srv, store, token := testserver.New(t)
 
 	store.RecordAuditEntry(testserver.AuditLogEntry{ObjectID: "secret-1", Action: "read", IP: "10.0.0.1"})
 	store.RecordAuditEntry(testserver.AuditLogEntry{ObjectID: "secret-2", Action: "create", IP: "10.0.0.2"})
 
-	root := newRoot(t, srv.URL, "")
+	root := newRoot(t, srv.URL, token)
 	var out bytes.Buffer
 	root.SetOut(&out)
 	root.SetArgs([]string{"audit-log", "--format", "json"})
@@ -69,13 +69,13 @@ func TestAuditLogNoFiltersReturnsEverything(t *testing.T) {
 func TestAuditLogLimitBelowTheMatchingCountPrintsOnlyThatMany(t *testing.T) {
 	t.Parallel()
 
-	srv, store, _ := testserver.New(t)
+	srv, store, token := testserver.New(t)
 
 	for range 5 {
 		store.RecordAuditEntry(testserver.AuditLogEntry{ObjectID: "secret-1", Action: "read", IP: "10.0.0.1"})
 	}
 
-	root := newRoot(t, srv.URL, "")
+	root := newRoot(t, srv.URL, token)
 	var out bytes.Buffer
 	root.SetOut(&out)
 	root.SetArgs([]string{"audit-log", "--format", "json", "--limit", "3"})
@@ -90,13 +90,13 @@ func TestAuditLogLimitBelowTheMatchingCountPrintsOnlyThatMany(t *testing.T) {
 func TestAuditLogLimitAtOrAboveTheMatchingCountPrintsEveryEntry(t *testing.T) {
 	t.Parallel()
 
-	srv, store, _ := testserver.New(t)
+	srv, store, token := testserver.New(t)
 
 	for range 3 {
 		store.RecordAuditEntry(testserver.AuditLogEntry{ObjectID: "secret-1", Action: "read", IP: "10.0.0.1"})
 	}
 
-	root := newRoot(t, srv.URL, "")
+	root := newRoot(t, srv.URL, token)
 	var out bytes.Buffer
 	root.SetOut(&out)
 	root.SetArgs([]string{"audit-log", "--format", "json", "--limit", "10"})
@@ -111,11 +111,11 @@ func TestAuditLogLimitAtOrAboveTheMatchingCountPrintsEveryEntry(t *testing.T) {
 func TestAuditLogTableFormatShowsADashForANilCaller(t *testing.T) {
 	t.Parallel()
 
-	srv, store, _ := testserver.New(t)
+	srv, store, token := testserver.New(t)
 
 	store.RecordAuditEntry(testserver.AuditLogEntry{ObjectID: "secret-1", Action: "read", IP: "10.0.0.1"})
 
-	root := newRoot(t, srv.URL, "")
+	root := newRoot(t, srv.URL, token)
 	var out bytes.Buffer
 	root.SetOut(&out)
 	root.SetArgs([]string{"audit-log"})
@@ -126,4 +126,26 @@ func TestAuditLogTableFormatShowsADashForANilCaller(t *testing.T) {
 	// placeholder for a nil caller, not blank or "<nil>".
 	row := regexp.MustCompile(`read\s+secret-1\s+-\s+10\.0\.0\.1`)
 	assert.Regexp(t, row, out.String())
+}
+
+func TestAuditLogFailsFastWithNoTokenConfigured(t *testing.T) {
+	t.Parallel()
+
+	root := newRoot(t, "http://127.0.0.1:1", "") // unreachable - a request here would fail differently
+	root.SetArgs([]string{"audit-log"})
+
+	err := root.Execute()
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "no token configured")
+}
+
+func TestAuditLogRefusesAConsumerTokenAlone(t *testing.T) {
+	t.Setenv("HUSH_HUSH_CONSUMER_TOKEN", "a-consumer-token")
+
+	root := newRoot(t, "http://127.0.0.1:1", "") // unreachable - a request here would fail differently
+	root.SetArgs([]string{"audit-log"})
+
+	err := root.Execute()
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "no token configured")
 }

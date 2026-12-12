@@ -182,14 +182,14 @@ hush-hush-cli audit-log --object mattermost_deploy_webhook --since 2026-09-01T00
 hush-hush-cli audit-log --actor tok_abc123 --format json | jq '.[].action'
 ```
 
-No credential is required - reading the audit trail needs no write token,
-unlike `list`. `--actor` restricts to entries authenticated by a specific
-verified actor (a token ID, or the admin account's own actor ID);
-`--caller` restricts to entries recorded with a given self-presented
+It needs a write token, like `list`: the log names who fetched what, and a
+consumer read token is refused. `--actor` restricts to entries authenticated
+by a specific verified actor (a token ID, or the admin account's own actor
+ID); `--caller` restricts to entries recorded with a given self-presented
 `--caller` value instead, which - unlike `--actor` - is never verified.
-`--limit N` caps how many entries print, regardless of how many pages it
-takes to fetch them; with no `--limit`, every matching entry prints. There
-is no `--follow` - this is a bounded query, run it again to see what's new.
+`--limit N` caps how many entries print, regardless of how many pages it takes
+to fetch them; with no `--limit`, every matching entry prints. There is no
+`--follow` - this is a bounded query, run it again to see what's new.
 
 Check whether the target server has an admin account bootstrapped yet -
 useful for telling a server with no admin account yet apart from one
@@ -280,7 +280,7 @@ way to fix it.
 | Flag                       | Environment variable               | config key               | Meaning                                                                                                                                                                                                |
 | -------------------------- | ---------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `--server`                 | `HUSH_HUSH_SERVER`                 | `server`                 | Server base URL. Default `http://localhost:8080`.                                                                                                                                                      |
-| `--token`                  | `HUSH_HUSH_TOKEN`                  | `token`                  | Bearer token, required for `inject`/`update`/`delete`; also authorizes `get`, taking priority over `--consumer-token` when both are set.                                                               |
+| `--token`                  | `HUSH_HUSH_TOKEN`                  | `token`                  | Bearer token, required for `inject`/`update`/`delete`/`audit-log`; also authorizes `get`, taking priority over `--consumer-token` when both are set.                                                   |
 | `--token-command`          | `HUSH_HUSH_TOKEN_COMMAND`          | `token_command`          | Command whose trimmed stdout is the token instead - wins over `--token` if both are set.                                                                                                               |
 | `--consumer-token`         | `HUSH_HUSH_CONSUMER_TOKEN`         | `consumer_token`         | Read-only, consumer-scoped bearer token, `get` only - used as a fallback when `--token` isn't set. Minted with `hush-hush-cli token create`.                                                           |
 | `--consumer-token-command` | `HUSH_HUSH_CONSUMER_TOKEN_COMMAND` | `consumer_token_command` | Command whose trimmed stdout is the consumer token instead - wins over `--consumer-token` if both are set.                                                                                             |
