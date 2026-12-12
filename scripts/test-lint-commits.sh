@@ -56,6 +56,12 @@ if [ -f .commitlintrc.dependabot.json ]; then
 	only fail "a long subject from anyone else" "$person" "$subject" "Short."
 fi
 
+# The type has to match what the commit changes, not just be well formed.
+git reset -q --hard "$base"
+echo text >"$tmp/repo/README.md"
+git add README.md
+expect fail "a fix: that only changes docs" "$base" "$(commit "$person" "fix: a typo" "Short.")"
+
 git reset -q --hard "$base"
 commit "$bot" "ci: bump a thing" "$long" >/dev/null
 commit "$person" "ci: adjust the bump" "$long" >/dev/null
