@@ -8,7 +8,7 @@ what's specific to this repo.
 
 The client for [hush-hush](https://github.com/alrayyes/hush-hush)'s
 secrets object store. Split out of that repo into its own — see
-[`openspec/changes/split-cli-into-own-repo/`](openspec/changes/split-cli-into-own-repo/)
+[`openspec/changes/archive/2026-09-03-split-cli-into-own-repo/`](openspec/changes/archive/2026-09-03-split-cli-into-own-repo/)
 for why and what moved. The split is done: `hush-hush` has removed its own
 copy of the CLI and points here instead.
 
