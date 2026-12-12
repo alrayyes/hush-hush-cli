@@ -34,6 +34,7 @@ expect "Dockerfile runs the Docker checks" "docker docker_build" Dockerfile
 expect "Dockerfile.release feeds the packaging build too" "docker release" Dockerfile.release
 expect "goreleaser config runs the packaging checks, and biome reads it" "markdown release" .goreleaser.yml
 expect "PKGBUILD runs only the pkgbuild check" "pkgbuild" PKGBUILD
+expect "flake.nix runs the nix check and the packaging test" "go nix" flake.nix
 expect "flake.lock runs only the nix check" "nix" flake.lock
 expect "the vendorHash script runs only the nix check" "nix" scripts/update-vendor-hash.sh
 expect "bun.lock runs the markdown job and the audit" "deps markdown" bun.lock
