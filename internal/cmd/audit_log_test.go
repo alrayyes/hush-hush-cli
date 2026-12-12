@@ -138,3 +138,14 @@ func TestAuditLogFailsFastWithNoTokenConfigured(t *testing.T) {
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "no token configured")
 }
+
+func TestAuditLogRefusesAConsumerTokenAlone(t *testing.T) {
+	t.Setenv("HUSH_HUSH_CONSUMER_TOKEN", "a-consumer-token")
+
+	root := newRoot(t, "http://127.0.0.1:1", "") // unreachable - a request here would fail differently
+	root.SetArgs([]string{"audit-log"})
+
+	err := root.Execute()
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "no token configured")
+}
