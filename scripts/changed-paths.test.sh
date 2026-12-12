@@ -32,7 +32,8 @@ expect "go.mod runs the Go checks and the audit" "deps go docker_build release n
 expect "go.sum runs the audit too" "deps go docker_build release nix" go.sum
 expect "Dockerfile runs the Docker checks" "docker docker_build" Dockerfile
 expect "Dockerfile.release feeds the packaging build too" "docker release" Dockerfile.release
-expect "goreleaser config runs the packaging checks, and biome reads it" "markdown release" .goreleaser.yml
+expect "goreleaser config runs the packaging checks, and biome reads it" "go markdown release" .goreleaser.yml
+expect "so does its .yaml spelling" "go markdown release" .goreleaser.yaml
 expect "PKGBUILD runs only the pkgbuild check" "pkgbuild" PKGBUILD
 expect "lefthook.yml runs the workflow and hook checks" "actionlint markdown" lefthook.yml
 expect "flake.nix runs the nix check and the packaging test" "go nix" flake.nix
