@@ -44,8 +44,9 @@ group() {
   fi
 }
 
-# The test job also runs the script that assembles its reports.
-group go "$GO|^flake\\.nix$|^docker/(golang|golangci-lint)/|^scripts/assemble-reports\\.sh$|$HOOK"
+# The test job also runs the script that assembles its reports, and
+# internal/cmd/man_packaging_test.go reads .goreleaser.yml.
+group go "$GO|^flake\\.nix$|^docker/(golang|golangci-lint)/|^scripts/assemble-reports\\.sh$|^\\.goreleaser\\.ya?ml$|$HOOK"
 # The audit gate (advisory-scan) reads the manifests and the lockfiles, and
 # govulncheck reports only vulnerable code the build calls, so a Go-only change
 # can introduce a finding too.

@@ -106,6 +106,8 @@ pre-push:
 
     - name: test
       glob:
+        # internal/cmd/man_packaging_test.go reads it.
+        - ".goreleaser.yml"
         - "*.go"
         - "go.mod"
         - "go.sum"
