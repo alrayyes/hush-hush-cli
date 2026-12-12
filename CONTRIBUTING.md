@@ -101,7 +101,7 @@ advisory lands on `main`, whatever the push changed. To check by hand, run
 
 `hush-hush-cli` split out of [`hush-hush`](https://github.com/alrayyes/hush-hush),
 which still owns the server and the secrets-object-store design this client
-talks to. See [`openspec/changes/split-cli-into-own-repo/`](openspec/changes/split-cli-into-own-repo/)
+talks to. See [`openspec/changes/archive/2026-09-03-split-cli-into-own-repo/`](openspec/changes/archive/2026-09-03-split-cli-into-own-repo/)
 for why the split happened. The split is done: the code
 (`cmd/hush-hush-cli`, `internal/cmd`, `internal/render`, `internal/cli`,
 `internal/client`, `internal/seal`, `internal/cliconfig`) lives only here now,
