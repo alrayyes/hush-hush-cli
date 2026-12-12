@@ -74,5 +74,43 @@ func newAuditLogCmd(v *viper.Viper) *cobra.Command {
 		"sort by object_id, action or actor (default: by entry, so by time)")
 	cmd.Flags().StringVar(&order, "order", "", "asc or desc; desc alone prints the newest first (default asc)")
 
+	cmd.AddCommand(newAuditLogFiltersCmd(v))
+
+	return cmd
+}
+
+// newAuditLogFiltersCmd lists what audit-log's own filters can select from.
+func newAuditLogFiltersCmd(v *viper.Viper) *cobra.Command {
+	var format string
+
+	cmd := &cobra.Command{
+		Use:   "filters",
+		Short: "List the actors, callers and object ids the audit log holds",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			if format != "table" && format != "json" {
+				return fmt.Errorf("--format %q: %w", format, errUnknownAuditLogFormat)
+			}
+
+			cfg, err := config(v, true)
+			if err != nil {
+				return err
+			}
+
+			options, err := cli.AuditLogFilterOptions(cmd.Context(), cfg)
+			if err != nil {
+				return fmt.Errorf("audit-log filters: %w", err)
+			}
+
+			if format == "json" {
+				return render.AuditLogFilterOptionsJSON(cmd.OutOrStdout(), options)
+			}
+
+			return render.AuditLogFilterOptionsTable(cmd.OutOrStdout(), options)
+		},
+	}
+
+	cmd.Flags().StringVar(&format, "format", "table", "output format: table or json")
+
 	return cmd
 }

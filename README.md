@@ -211,6 +211,15 @@ hush-hush-cli audit-log --sort actor
 Both need hush-hush v3.41.0 or later. An older server ignores `--sort`, and a
 query that has to page stops with an error.
 
+`audit-log filters` lists the actors, callers and object IDs the log holds, so
+you can filter by a value that exists. An actor's `VALUE` is what `--actor`
+takes. `--format json` prints the same three lists as one object:
+
+```sh
+hush-hush-cli audit-log filters
+hush-hush-cli audit-log filters --format json | jq -r '.object_ids[]'
+```
+
 Check whether the target server has an admin account bootstrapped yet -
 useful for telling a server with no admin account yet apart from one
 that's just unreachable. No credential is required, and a server with no

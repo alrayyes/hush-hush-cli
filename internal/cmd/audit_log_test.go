@@ -220,3 +220,85 @@ func auditedObjects(t *testing.T, server, token string, args ...string) []string
 
 	return ids
 }
+
+func TestAuditLogFiltersPrintsAllThreeLists(t *testing.T) {
+	t.Parallel()
+
+	srv, store, token := testserver.New(t)
+	seedFilterOptions(store)
+
+	root := newRoot(t, srv.URL, token)
+	var out bytes.Buffer
+	root.SetOut(&out)
+	root.SetArgs([]string{"audit-log", "filters"})
+	require.NoError(t, root.Execute())
+
+	assert.Regexp(t,
+		`(?s)^ACTORS\nVALUE +LABEL\nt1 +token:t1\n\nCALLERS\nhomelab/vps-docker\n\nOBJECT IDS\nsecret-1\nsecret-2\n$`,
+		out.String())
+}
+
+func TestAuditLogFiltersJSONPrintsTheObject(t *testing.T) {
+	t.Parallel()
+
+	srv, store, token := testserver.New(t)
+	seedFilterOptions(store)
+
+	root := newRoot(t, srv.URL, token)
+	var out bytes.Buffer
+	root.SetOut(&out)
+	root.SetArgs([]string{"audit-log", "filters", "--format", "json"})
+	require.NoError(t, root.Execute())
+
+	assert.JSONEq(t, `{
+		"object_ids": ["secret-1", "secret-2"],
+		"actors": [{"value": "t1", "label": "token:t1"}],
+		"callers": ["homelab/vps-docker"]
+	}`, out.String())
+}
+
+func TestAuditLogFiltersJSONOfAnEmptyLogPrintsEmptyArrays(t *testing.T) {
+	t.Parallel()
+
+	srv, _, token := testserver.New(t)
+
+	root := newRoot(t, srv.URL, token)
+	var out bytes.Buffer
+	root.SetOut(&out)
+	root.SetArgs([]string{"audit-log", "filters", "--format", "json"})
+	require.NoError(t, root.Execute())
+
+	assert.JSONEq(t, `{"object_ids": [], "actors": [], "callers": []}`, out.String())
+}
+
+func TestAuditLogFiltersRejectsAnUnknownFormatBeforeAnyRequest(t *testing.T) {
+	t.Parallel()
+
+	root := newRoot(t, "http://127.0.0.1:1", "a-token") // unreachable - a request here would fail differently
+	root.SetArgs([]string{"audit-log", "filters", "--format", "xml"})
+
+	err := root.Execute()
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "table or json")
+}
+
+func TestAuditLogFiltersRefusesAConsumerTokenAlone(t *testing.T) {
+	t.Setenv("HUSH_HUSH_CONSUMER_TOKEN", "a-consumer-token")
+
+	root := newRoot(t, "http://127.0.0.1:1", "") // unreachable - a request here would fail differently
+	root.SetArgs([]string{"audit-log", "filters"})
+
+	err := root.Execute()
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "no token configured")
+}
+
+func seedFilterOptions(store *testserver.Store) {
+	caller, actorType, actorID := "homelab/vps-docker", "token", "t1"
+	for _, id := range []string{"secret-2", "secret-1", "secret-2"} {
+		store.RecordAuditEntry(testserver.AuditLogEntry{
+			ObjectID: id, Action: "read", IP: "10.0.0.1",
+			Caller: &caller, ActorType: &actorType, ActorID: &actorID,
+		})
+	}
+}
