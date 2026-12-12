@@ -58,6 +58,7 @@
             installManPage manpages/hush-hush-cli-edit.1
             installManPage manpages/hush-hush-cli-get.1
             installManPage manpages/hush-hush-cli-health.1
+            installManPage manpages/hush-hush-cli-identity.1
             installManPage manpages/hush-hush-cli-init.1
             installManPage manpages/hush-hush-cli-inject.1
             installManPage manpages/hush-hush-cli-list.1

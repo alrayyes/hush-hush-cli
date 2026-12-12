@@ -146,6 +146,14 @@ hush-hush-cli update RELEASE_TOKEN --id 2f0c1c8e-5b1e-4a52-9a53-3d5f0d6a7b11
 hush-hush-cli update RELEASE_TOKEN --consumer homelab/vps-docker
 ```
 
+Read the owner's escrowed public key, the recipient to add when you want the
+owner able to open a secret too. It needs a write token:
+
+```sh
+hush-hush-cli identity
+hush-hush-cli identity --json
+```
+
 Rotate the value, then remove the object once nothing needs it any more:
 
 ```sh

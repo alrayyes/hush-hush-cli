@@ -462,3 +462,19 @@ func (c *Client) Health(ctx context.Context) (Health, error) {
 
 	return Health{Status: health.Status, Environment: health.Environment}, nil
 }
+
+// OwnerIdentity is the owner's escrowed identity. PublicKey is empty until an
+// owner has registered one.
+type OwnerIdentity struct {
+	PublicKey string `json:"public_key,omitempty"`
+}
+
+// OwnerIdentity reads the owner's escrowed public key.
+func (c *Client) OwnerIdentity(ctx context.Context) (OwnerIdentity, error) {
+	key, err := c.OwnerPublicKey(ctx)
+	if err != nil && !errors.Is(err, ErrNoOwnerKey) {
+		return OwnerIdentity{}, err
+	}
+
+	return OwnerIdentity{PublicKey: key}, nil
+}

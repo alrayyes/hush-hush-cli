@@ -111,23 +111,31 @@ func newRootCmd(version string, opts ...Option) (*cobra.Command, *viper.Viper) {
 		_ = v.ReadInConfig() // no config file yet is not an error
 	}
 
-	root.AddCommand(newInitCmd(v, resolvePath))
-	root.AddCommand(newInjectCmd(v))
-	root.AddCommand(newGetCmd(v))
-	root.AddCommand(newUpdateCmd(v))
-	root.AddCommand(newEditCmd(v))
-	root.AddCommand(newListCmd(v))
-	root.AddCommand(newDeleteCmd(v))
-	root.AddCommand(newUsedByCmd(v))
-	root.AddCommand(newAuditLogCmd(v))
-	root.AddCommand(newTokenCmd(v))
-	root.AddCommand(newConsumerCmd(v))
-	root.AddCommand(newStatusCmd(v))
-	root.AddCommand(newHealthCmd(v))
-	root.AddCommand(newConfigCmd())
-	root.AddCommand(newManCmd(root))
+	addSubcommands(root, v, resolvePath)
 
 	return root, v
+}
+
+// addSubcommands hangs every command off root.
+func addSubcommands(root *cobra.Command, v *viper.Viper, resolvePath func() (string, error)) {
+	root.AddCommand(
+		newInitCmd(v, resolvePath),
+		newInjectCmd(v),
+		newGetCmd(v),
+		newUpdateCmd(v),
+		newEditCmd(v),
+		newListCmd(v),
+		newDeleteCmd(v),
+		newUsedByCmd(v),
+		newIdentityCmd(v),
+		newAuditLogCmd(v),
+		newTokenCmd(v),
+		newConsumerCmd(v),
+		newStatusCmd(v),
+		newHealthCmd(v),
+		newConfigCmd(),
+		newManCmd(root),
+	)
 }
 
 // bindConnectionFlags binds the persistent connection flags to their config
