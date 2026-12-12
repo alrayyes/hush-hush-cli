@@ -90,6 +90,29 @@ that a downstream tool can parse, instead of the table.
 - **THEN** the command fails with an error naming the allowed values and
   makes no request to the server
 
+### Requirement: --sort and --order choose the order
+
+The `audit-log` command SHALL print entries oldest first by default, SHALL
+accept `--sort object_id|action|actor` and `--order asc|desc` and send them to
+the server, and SHALL refuse any other value, naming it, before making a
+request. `--limit` applies to the entries in the chosen order.
+
+#### Scenario: Newest entries first
+
+- **WHEN** `audit-log --order desc --limit 3` runs
+- **THEN** the three newest matching entries are printed, newest first
+
+#### Scenario: Sorted log longer than one page
+
+- **WHEN** `audit-log --sort object_id` matches more entries than one page
+- **THEN** every matching entry is printed once, in sorted order
+
+#### Scenario: Unknown sort or order value
+
+- **WHEN** `audit-log --sort timestamp` or `audit-log --order newest` runs
+- **THEN** the command fails with an error naming the value and makes no
+  request to the server
+
 ### Requirement: --limit caps the number of entries returned
 
 With `--limit N` given, `audit-log` SHALL print at most N matching

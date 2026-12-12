@@ -11,13 +11,13 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestAuditLogHelpListsEverySevenFlag(t *testing.T) {
+func TestAuditLogHelpListsEveryFlag(t *testing.T) {
 	t.Parallel()
 
 	sub, _, err := newBareRoot(t).Find([]string{"audit-log"})
 	require.NoError(t, err)
 
-	for _, name := range []string{"object", "actor", "caller", "since", "until", "format", "limit"} {
+	for _, name := range []string{"object", "actor", "caller", "since", "until", "format", "limit", "sort", "order"} {
 		assert.NotNil(t, sub.Flags().Lookup(name), "expected a --%s flag", name)
 	}
 }
@@ -148,4 +148,75 @@ func TestAuditLogRefusesAConsumerTokenAlone(t *testing.T) {
 	err := root.Execute()
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "no token configured")
+}
+
+func TestAuditLogOrderDescWithALimitPrintsTheNewestEntries(t *testing.T) {
+	t.Parallel()
+
+	srv, store, token := testserver.New(t)
+	for _, id := range []string{"a", "b", "c", "d", "e"} {
+		store.RecordAuditEntry(testserver.AuditLogEntry{ObjectID: id, Action: "read", IP: "10.0.0.1"})
+	}
+
+	assert.Equal(t, []string{"e", "d", "c"}, auditedObjects(t, srv.URL, token, "--order", "desc", "--limit", "3"))
+}
+
+func TestAuditLogSortReachesTheServer(t *testing.T) {
+	t.Parallel()
+
+	srv, store, token := testserver.New(t)
+	seed := []struct{ object, action, actorType, actorID string }{
+		{"b", "update", "token", "t1"},
+		{"c", "create", "session", "admin"},
+		{"a", "read", "consumer_token", "c1"},
+	}
+	for _, s := range seed {
+		store.RecordAuditEntry(testserver.AuditLogEntry{
+			ObjectID: s.object, Action: s.action, IP: "10.0.0.1", ActorType: &s.actorType, ActorID: &s.actorID,
+		})
+	}
+
+	assert.Equal(t, []string{"a", "b", "c"}, auditedObjects(t, srv.URL, token, "--sort", "object_id"))
+	assert.Equal(t, []string{"c", "a", "b"}, auditedObjects(t, srv.URL, token, "--sort", "action"))
+	// admin, consumer-token:c1, token:t1
+	assert.Equal(t, []string{"c", "a", "b"}, auditedObjects(t, srv.URL, token, "--sort", "actor"))
+	assert.Equal(t, []string{"b", "a", "c"}, auditedObjects(t, srv.URL, token, "--sort", "actor", "--order", "desc"))
+}
+
+func TestAuditLogRefusesAnUnknownSortOrOrderBeforeAnyRequest(t *testing.T) {
+	t.Parallel()
+
+	for flag, value := range map[string]string{"--sort": "timestamp", "--order": "newest"} {
+		root := newRoot(t, "http://127.0.0.1:1", "a-token") // unreachable - a request here would fail differently
+		root.SetArgs([]string{"audit-log", flag, value})
+
+		err := root.Execute()
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), flag)
+		assert.Contains(t, err.Error(), value)
+	}
+}
+
+// auditedObjects runs audit-log with args and returns the object ids it
+// printed, in order.
+func auditedObjects(t *testing.T, server, token string, args ...string) []string {
+	t.Helper()
+
+	root := newRoot(t, server, token)
+	var out bytes.Buffer
+	root.SetOut(&out)
+	root.SetArgs(append([]string{"audit-log", "--format", "json"}, args...))
+	require.NoError(t, root.Execute())
+
+	var got []struct {
+		ObjectID string `json:"object_id"`
+	}
+	require.NoError(t, json.Unmarshal(out.Bytes(), &got))
+
+	ids := make([]string, 0, len(got))
+	for _, e := range got {
+		ids = append(ids, e.ObjectID)
+	}
+
+	return ids
 }

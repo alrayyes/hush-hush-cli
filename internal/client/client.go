@@ -313,36 +313,32 @@ type AuditLogFilter struct {
 	Since    *time.Time
 	Until    *time.Time
 	Limit    *int
+	// Sort is object_id, action or actor; empty orders by entry id.
+	Sort string
+	// Order is asc or desc; empty is the server's ascending.
+	Order string
 }
 
-// QueryAuditLog returns every entry matching filter, oldest first. It
-// pages through the server's own limit/after cursor rather than
-// truncating one unpaginated response (design.md's paging decision): the
-// first request's limit comes from filter.Limit capped at 500, and
-// further pages are requested with after set to the previous page's last
-// entry's id until filter.Limit entries have been collected or a short
-// page (fewer than requested) signals nothing is left.
+// QueryAuditLog returns every entry matching filter, oldest first unless
+// filter.Sort or filter.Order say otherwise. It pages through the server's
+// own cursor rather than truncating one unpaginated response (design.md's
+// paging decision): the first request's limit comes from filter.Limit capped
+// at 500, and further pages are requested from the previous page's last
+// entry's id until filter.Limit entries have been collected or a short page
+// (fewer than requested) signals nothing is left. The default order pages
+// with after; a sorted or reversed one needs cursor, which follows it.
 func (c *Client) QueryAuditLog(ctx context.Context, filter AuditLogFilter) ([]AuditLogEntry, error) {
 	pageLimit := int32(auditLogPageMax)
 	if filter.Limit != nil && *filter.Limit > 0 && *filter.Limit < auditLogPageMax {
 		pageLimit = int32(*filter.Limit)
 	}
 
-	var (
-		result []AuditLogEntry
-		after  *int64
-	)
+	query := auditLogQuery(filter, pageLimit)
+
+	var result []AuditLogEntry
 
 	for {
-		page, err := c.sdk.QueryAuditLog(ctx, hushhush.AuditLogFilter{
-			ObjectID: filter.ObjectID,
-			Caller:   filter.Caller,
-			Actor:    filter.Token,
-			From:     filter.Since,
-			To:       filter.Until,
-			After:    after,
-			Limit:    &pageLimit,
-		})
+		page, err := c.sdk.QueryAuditLog(ctx, query)
 		if err != nil {
 			return nil, mapError(err)
 		}
@@ -358,9 +354,40 @@ func (c *Client) QueryAuditLog(ctx context.Context, filter AuditLogFilter) ([]Au
 			return result, nil
 		}
 
-		last := page[len(page)-1].Id
-		after = &last
+		nextAuditLogPage(&query, page[len(page)-1].Id)
 	}
+}
+
+// auditLogQuery is filter as the SDK's first page request.
+func auditLogQuery(filter AuditLogFilter, pageLimit int32) hushhush.AuditLogFilter {
+	query := hushhush.AuditLogFilter{
+		ObjectID: filter.ObjectID,
+		Caller:   filter.Caller,
+		Actor:    filter.Token,
+		From:     filter.Since,
+		To:       filter.Until,
+		Limit:    &pageLimit,
+	}
+	if filter.Sort != "" {
+		query.Sort = new(hushhush.AuditSort(filter.Sort))
+	}
+
+	if filter.Order != "" {
+		query.Order = new(hushhush.AuditOrder(filter.Order))
+	}
+
+	return query
+}
+
+// nextAuditLogPage continues query after the entry with id last.
+func nextAuditLogPage(query *hushhush.AuditLogFilter, last int64) {
+	if query.Sort == nil && query.Order == nil {
+		query.After = &last
+
+		return
+	}
+
+	query.Cursor = &last
 }
 
 func toAuditLogEntry(e hushhush.AuditLogEntry) AuditLogEntry {

@@ -7,7 +7,8 @@ import (
 	"github.com/alrayyes/hush-hush-cli/internal/client"
 )
 
-// AuditLog returns every audit log entry matching filter, oldest first -
+// AuditLog returns every audit log entry matching filter, oldest first
+// unless filter says otherwise -
 // paging and limit handling both live in internal/client (design.md).
 func AuditLog(ctx context.Context, cfg Config, filter client.AuditLogFilter) ([]client.AuditLogEntry, error) {
 	cl, err := cfg.newClient()

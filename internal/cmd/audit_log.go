@@ -21,6 +21,7 @@ var errUnknownAuditLogFormat = errors.New("must be table or json")
 func newAuditLogCmd(v *viper.Viper) *cobra.Command {
 	var (
 		objectID, actor, caller, since, until, format string
+		sort, order                                   string
 		limit                                         int
 	)
 
@@ -35,6 +36,10 @@ func newAuditLogCmd(v *viper.Viper) *cobra.Command {
 
 			filter, err := cli.ParseAuditLogFilter(objectID, actor, caller, since, until, limit)
 			if err != nil {
+				return err //nolint:wrapcheck // the error already names the flag
+			}
+
+			if err := cli.SetAuditLogOrder(&filter, sort, order); err != nil {
 				return err //nolint:wrapcheck // the error already names the flag
 			}
 
@@ -64,6 +69,10 @@ func newAuditLogCmd(v *viper.Viper) *cobra.Command {
 	cmd.Flags().StringVar(&until, "until", "", "restrict to entries at or before this RFC3339 time")
 	cmd.Flags().StringVar(&format, "format", "table", "output format: table or json")
 	cmd.Flags().IntVar(&limit, "limit", 0, "maximum number of entries to print (0 means every matching entry)")
+
+	cmd.Flags().StringVar(&sort, "sort", "",
+		"sort by object_id, action or actor (default: by entry, so by time)")
+	cmd.Flags().StringVar(&order, "order", "", "asc or desc; desc alone prints the newest first (default asc)")
 
 	return cmd
 }
