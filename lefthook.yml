@@ -7,6 +7,10 @@ output:
 
 pre-commit:
   jobs:
+    # No glob: a secret can be in any file.
+    - name: gitleaks
+      run: ./scripts/scan-secrets.sh staged
+
     # golangci-lint fmt, not gofmt: .golangci.yml's formatters block runs
     # gofumpt/goimports/gci too, and CI's own `golangci-lint fmt --diff`
     # checks against all three - plain gofmt only covers the first.
@@ -82,8 +86,11 @@ commit-msg:
 pre-push:
   parallel: true
   jobs:
+    - name: gitleaks
+      run: ./scripts/scan-secrets.sh outgoing
+
     - name: dependabot-auto-merge-test
-      run: ./scripts/test-dependabot-auto-merge.sh && ./scripts/hook-tool.sh shellcheck scripts/test-dependabot-auto-merge.sh
+      run: ./scripts/test-dependabot-auto-merge.sh
     # Same check as CI's goreleaser-check job (rules/go-releases.md), so a
     # broken .goreleaser.yml fails on the machine that wrote it. The version
     # matches the one CI's goreleaser-action installs.
@@ -139,6 +146,13 @@ pre-push:
         - ".golangci.yml"
       run: ./scripts/hook-tool.sh golangci-lint golangci-lint run ./...
 
+    # `run` ignores a key it doesn't know, so a misplaced block does nothing.
+    - name: golangci-lint config verify
+      glob:
+        - ".golangci.yml"
+        - "docker/golangci-lint/Dockerfile"
+      run: ./scripts/hook-tool.sh golangci-lint golangci-lint config verify
+
     # No check-only flag on `go mod edit -fmt`, so the gate is running it
     # again and diffing. A no-op on a go.mod pre-commit already
     # canonicalized; only fails if that got bypassed. Only the edit itself
@@ -183,7 +197,7 @@ pre-push:
         - "*.{md,yml,yaml}"
         - "package.json"
         - "bun.lock"
-        - ".biome*"
+        - "biome.json"
       run: bun run format:check
 
     - name: sort-package-json
@@ -234,7 +248,7 @@ pre-push:
       run: ./scripts/hook-tool.sh actionlint
 
     - name: hook-tool
-      run: ./scripts/test-hook-tool.sh && ./scripts/test-secret-scan.sh && ./scripts/test-lint-commits.sh && ./scripts/test-check-release-type.sh && ./scripts/hook-tool.sh shellcheck scripts/hook-tool.sh scripts/lint-commits.sh scripts/test-lint-commits.sh scripts/test-hook-tool.sh scripts/test-secret-scan.sh scripts/vale.sh scripts/lint-vale.sh scripts/lint-ltex.sh scripts/check-image-pins.sh scripts/test-check-image-pins.sh scripts/check-release-excludes.sh scripts/test-check-release-excludes.sh scripts/check-release-type.sh scripts/test-check-release-type.sh
+      run: ./scripts/test-hook-tool.sh && ./scripts/test-secret-scan.sh && ./scripts/test-scan-secrets.sh && ./scripts/test-lint-commits.sh && ./scripts/test-check-release-type.sh && ./scripts/hook-tool.sh shellcheck scripts/hook-tool.sh scripts/lint-commits.sh scripts/test-lint-commits.sh scripts/test-hook-tool.sh scripts/test-secret-scan.sh scripts/scan-secrets.sh scripts/test-scan-secrets.sh scripts/vale.sh scripts/lint-vale.sh scripts/lint-ltex.sh scripts/check-image-pins.sh scripts/test-check-image-pins.sh scripts/check-release-excludes.sh scripts/test-check-release-excludes.sh scripts/test-dependabot-auto-merge.sh scripts/check-release-type.sh scripts/test-check-release-type.sh
 
     # One image at one version everywhere it is pinned (scripts/check-image-pins.sh).
     - name: image pins
