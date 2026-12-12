@@ -182,14 +182,14 @@ hush-hush-cli audit-log --object mattermost_deploy_webhook --since 2026-09-01T00
 hush-hush-cli audit-log --actor tok_abc123 --format json | jq '.[].action'
 ```
 
-No credential is required - reading the audit trail needs no write token,
-unlike `list`. `--actor` restricts to entries authenticated by a specific
-verified actor (a token ID, or the admin account's own actor ID);
-`--caller` restricts to entries recorded with a given self-presented
+It needs a write token, like `list`: the log names who fetched what, and a
+consumer read token is refused. `--actor` restricts to entries authenticated
+by a specific verified actor (a token ID, or the admin account's own actor
+ID); `--caller` restricts to entries recorded with a given self-presented
 `--caller` value instead, which - unlike `--actor` - is never verified.
-`--limit N` caps how many entries print, regardless of how many pages it
-takes to fetch them; with no `--limit`, every matching entry prints. There
-is no `--follow` - this is a bounded query, run it again to see what's new.
+`--limit N` caps how many entries print, regardless of how many pages it takes
+to fetch them; with no `--limit`, every matching entry prints. There is no
+`--follow` - this is a bounded query, run it again to see what's new.
 
 Check whether the target server has an admin account bootstrapped yet -
 useful for telling a server with no admin account yet apart from one
