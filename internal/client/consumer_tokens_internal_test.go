@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	hushhush "github.com/alrayyes/hush-hush-go/v4"
+	hushhush "github.com/alrayyes/hush-hush-go/v5"
 	"github.com/stretchr/testify/assert"
 )
 

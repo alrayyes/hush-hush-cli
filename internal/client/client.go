@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	hushhush "github.com/alrayyes/hush-hush-go/v4"
+	hushhush "github.com/alrayyes/hush-hush-go/v5"
 )
 
 // auditLogPageMax is the server's own page-size cap (api/openapi.yaml's
