@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/alrayyes/hush-hush-cli/internal/cli"
+	"github.com/alrayyes/hush-hush-cli/internal/client"
 	"github.com/alrayyes/hush-hush-cli/internal/render"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -15,8 +16,7 @@ import (
 func newListCmd(v *viper.Viper) *cobra.Command {
 	var (
 		asJSON bool
-		usedBy string
-		tags   []string
+		filter client.ListFilter
 	)
 
 	cmd := &cobra.Command{
@@ -29,7 +29,7 @@ func newListCmd(v *viper.Viper) *cobra.Command {
 				return err
 			}
 
-			objects, err := cli.List(cmd.Context(), cfg, usedBy, tags)
+			objects, err := cli.List(cmd.Context(), cfg, filter)
 			if err != nil {
 				return fmt.Errorf("list: %w", err)
 			}
@@ -42,8 +42,9 @@ func newListCmd(v *viper.Viper) *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&usedBy, "used-by", "", "only objects whose used_by includes this consumer")
-	cmd.Flags().StringSliceVar(&tags, "tag", nil, "only objects carrying this tag (repeatable, or comma-separated; all must match)")
+	cmd.Flags().StringVar(&filter.Slug, "slug", "", "only the variants of this exact name (needs a hush-hush v4.1.0 server or newer)")
+	cmd.Flags().StringVar(&filter.UsedBy, "used-by", "", "only objects whose used_by includes this consumer")
+	cmd.Flags().StringSliceVar(&filter.Tags, "tag", nil, "only objects carrying this tag (repeatable, or comma-separated; all must match)")
 	cmd.Flags().BoolVar(&asJSON, "json", false, "print the raw JSON array instead of a table")
 
 	return cmd

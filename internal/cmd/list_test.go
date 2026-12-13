@@ -238,6 +238,18 @@ func TestListTagCombinesWithUsedByAndIgnoresCase(t *testing.T) {
 	assert.Equal(t, []string{"a", "c"}, listSlugs(t, srv, token, "--tag", "PROD"))
 }
 
+func TestListSlugFiltersToThatExactName(t *testing.T) {
+	t.Parallel()
+
+	srv, s, token := testserver.New(t)
+	seedTaggedObjects(t, s)
+	require.NoError(t, s.CreateObject(t.Context(), "a-longer", []byte("v"), []string{"c"}, ""))
+
+	assert.Equal(t, []string{"a"}, listSlugs(t, srv, token, "--slug", "a"))
+	assert.Equal(t, []string{"a"}, listSlugs(t, srv, token, "--slug", "a", "--used-by", "c", "--tag", "prod"))
+	assert.Empty(t, listSlugs(t, srv, token, "--slug", "a", "--used-by", "d"))
+}
+
 func TestListWithoutTagStillListsEverything(t *testing.T) {
 	t.Parallel()
 
