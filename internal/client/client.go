@@ -240,9 +240,14 @@ func (c *Client) List(ctx context.Context, filter ListFilter) ([]ObjectMetadata,
 		return nil, mapError(err)
 	}
 
-	result := make([]ObjectMetadata, len(metas))
-	for i, m := range metas {
-		result[i] = toObjectMetadata(&m)
+	result := make([]ObjectMetadata, 0, len(metas))
+
+	for _, m := range metas {
+		// Checked here too: a server older than hush-hush v4.1.0 ignores
+		// the parameter and returns everything.
+		if filter.Slug == "" || m.Slug == filter.Slug {
+			result = append(result, toObjectMetadata(&m))
+		}
 	}
 
 	return result, nil

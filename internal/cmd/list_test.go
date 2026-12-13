@@ -250,6 +250,20 @@ func TestListSlugFiltersToThatExactName(t *testing.T) {
 	assert.Empty(t, listSlugs(t, srv, token, "--slug", "a", "--used-by", "d"))
 }
 
+// A server older than hush-hush v4.1.0 ignores ?slug= and returns every
+// object, which a script could then act on.
+func TestListSlugHoldsAgainstAServerThatIgnoresIt(t *testing.T) {
+	t.Parallel()
+
+	old := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`[{"slug":"a","tags":[]},{"slug":"b","tags":[]}]`))
+	}))
+	t.Cleanup(old.Close)
+
+	assert.Equal(t, []string{"a"}, listSlugs(t, old, "token", "--slug", "a"))
+}
+
 func TestListWithoutTagStillListsEverything(t *testing.T) {
 	t.Parallel()
 

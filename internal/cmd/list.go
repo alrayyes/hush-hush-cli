@@ -42,7 +42,7 @@ func newListCmd(v *viper.Viper) *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&filter.Slug, "slug", "", "only the variants of this exact name (needs a hush-hush v4.1.0 server or newer)")
+	cmd.Flags().StringVar(&filter.Slug, "slug", "", "only the variants of this exact name")
 	cmd.Flags().StringVar(&filter.UsedBy, "used-by", "", "only objects whose used_by includes this consumer")
 	cmd.Flags().StringSliceVar(&filter.Tags, "tag", nil, "only objects carrying this tag (repeatable, or comma-separated; all must match)")
 	cmd.Flags().BoolVar(&asJSON, "json", false, "print the raw JSON array instead of a table")
