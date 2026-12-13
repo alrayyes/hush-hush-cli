@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.29.0](https://github.com/alrayyes/hush-hush-cli/compare/v1.28.0...v1.29.0) (2026-12-13)
+
+
+### Features
+
+* **list:** filter by exact name with --slug ([#441](https://github.com/alrayyes/hush-hush-cli/issues/441)) ([045cb2e](https://github.com/alrayyes/hush-hush-cli/commit/045cb2e2e35109d99df9b19b8fbb5dc9a5c258b1))
+
 ## [1.28.0](https://github.com/alrayyes/hush-hush-cli/compare/v1.27.0...v1.28.0) (2026-12-12)
 
 
