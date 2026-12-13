@@ -228,18 +228,26 @@ func (c *Client) Delete(ctx context.Context, id string, opts ...CallOption) erro
 	return nil
 }
 
+// ListFilter narrows List. A zero field filters nothing.
+type ListFilter = hushhush.ListObjectsFilter
+
 // List returns every stored object's metadata, sorted by id - never the
 // value. Requires a credential, unlike Get: enumerating every object is a
 // capability none of the other, id-scoped reads grant on their own.
-func (c *Client) List(ctx context.Context, usedBy string, tags []string) ([]ObjectMetadata, error) {
-	metas, err := c.sdk.ListObjectsFiltered(ctx, hushhush.ListObjectsFilter{UsedBy: usedBy, Tags: tags})
+func (c *Client) List(ctx context.Context, filter ListFilter) ([]ObjectMetadata, error) {
+	metas, err := c.sdk.ListObjectsFiltered(ctx, filter)
 	if err != nil {
 		return nil, mapError(err)
 	}
 
-	result := make([]ObjectMetadata, len(metas))
-	for i, m := range metas {
-		result[i] = toObjectMetadata(&m)
+	result := make([]ObjectMetadata, 0, len(metas))
+
+	for _, m := range metas {
+		// Checked here too: a server older than hush-hush v4.1.0 ignores
+		// the parameter and returns everything.
+		if filter.Slug == "" || m.Slug == filter.Slug {
+			result = append(result, toObjectMetadata(&m))
+		}
 	}
 
 	return result, nil

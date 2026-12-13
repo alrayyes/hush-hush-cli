@@ -238,6 +238,32 @@ func TestListTagCombinesWithUsedByAndIgnoresCase(t *testing.T) {
 	assert.Equal(t, []string{"a", "c"}, listSlugs(t, srv, token, "--tag", "PROD"))
 }
 
+func TestListSlugFiltersToThatExactName(t *testing.T) {
+	t.Parallel()
+
+	srv, s, token := testserver.New(t)
+	seedTaggedObjects(t, s)
+	require.NoError(t, s.CreateObject(t.Context(), "a-longer", []byte("v"), []string{"c"}, ""))
+
+	assert.Equal(t, []string{"a"}, listSlugs(t, srv, token, "--slug", "a"))
+	assert.Equal(t, []string{"a"}, listSlugs(t, srv, token, "--slug", "a", "--used-by", "c", "--tag", "prod"))
+	assert.Empty(t, listSlugs(t, srv, token, "--slug", "a", "--used-by", "d"))
+}
+
+// A server older than hush-hush v4.1.0 ignores ?slug= and returns every
+// object, which a script could then act on.
+func TestListSlugHoldsAgainstAServerThatIgnoresIt(t *testing.T) {
+	t.Parallel()
+
+	old := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`[{"slug":"a","tags":[]},{"slug":"b","tags":[]}]`))
+	}))
+	t.Cleanup(old.Close)
+
+	assert.Equal(t, []string{"a"}, listSlugs(t, old, "token", "--slug", "a"))
+}
+
 func TestListWithoutTagStillListsEverything(t *testing.T) {
 	t.Parallel()
 

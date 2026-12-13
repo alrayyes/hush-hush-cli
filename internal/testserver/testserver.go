@@ -1636,6 +1636,10 @@ func handleListObjects(s *Store) http.HandlerFunc {
 			return
 		}
 
+		if slug := r.URL.Query().Get("slug"); slug != "" {
+			objects = slices.DeleteFunc(objects, func(o ObjectMetadata) bool { return o.Slug != slug })
+		}
+
 		writeJSON(w, http.StatusOK, paged(w, r, objects))
 	}
 }

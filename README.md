@@ -88,7 +88,11 @@ never the value itself, which is why this needs a token the same as
 hush-hush-cli list
 hush-hush-cli list --json | jq '.[].slug'
 hush-hush-cli list --used-by homelab/example-app
+hush-hush-cli list --slug db_password
 ```
+
+`list --slug` keeps only the variants of that exact name. It combines with the
+other filters, and holds against any server version.
 
 Label secrets with `--tag` on `inject` (repeatable or comma-separated; 1 to 32
 characters from `a-z 0-9 . _ / -`, at most 10, lower-cased by the server).

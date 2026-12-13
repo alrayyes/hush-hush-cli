@@ -166,7 +166,7 @@ func TestContainerListReturnsInjectedObjects(t *testing.T) {
 		_ = cli.Delete(t.Context(), writeCfg, "hush_hush_cli_integration_test_list")
 	})
 
-	objects, err := cli.List(t.Context(), writeCfg, "", nil)
+	objects, err := cli.List(t.Context(), writeCfg, client.ListFilter{})
 	require.NoError(t, err)
 
 	var found bool
@@ -213,7 +213,7 @@ func TestContainerEditChangesMetadataAndRenames(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, value, plaintext, "editing never touches the sealed value")
 
-	objects, err := cli.List(t.Context(), cfg, "", nil)
+	objects, err := cli.List(t.Context(), cfg, client.ListFilter{})
 	require.NoError(t, err)
 
 	for _, obj := range objects {

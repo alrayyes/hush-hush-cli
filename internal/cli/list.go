@@ -11,13 +11,13 @@ import (
 // includes usedBy and that carry every one of tags, when either is given.
 // There's nothing to seal or unseal
 // here, unlike get/inject/update.
-func List(ctx context.Context, cfg Config, usedBy string, tags []string) ([]client.ObjectMetadata, error) {
+func List(ctx context.Context, cfg Config, filter client.ListFilter) ([]client.ObjectMetadata, error) {
 	cl, err := cfg.newClient()
 	if err != nil {
 		return nil, err
 	}
 
-	objects, err := cl.List(ctx, usedBy, tags)
+	objects, err := cl.List(ctx, filter)
 	if err != nil {
 		return nil, fmt.Errorf("list objects: %w", err)
 	}
