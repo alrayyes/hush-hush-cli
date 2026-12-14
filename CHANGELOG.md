@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.29.1](https://github.com/alrayyes/hush-hush-cli/compare/v1.29.0...v1.29.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** bump golang.org/x/term from 0.48.0 to 0.49.0 in the go-dependencies group ([#444](https://github.com/alrayyes/hush-hush-cli/issues/444)) ([579456e](https://github.com/alrayyes/hush-hush-cli/commit/579456ed7c21410e293d69da21108728f05578aa))
+
 ## [1.29.0](https://github.com/alrayyes/hush-hush-cli/compare/v1.28.0...v1.29.0) (2026-12-13)
 
 
