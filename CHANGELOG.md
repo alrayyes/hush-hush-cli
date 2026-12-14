@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.29.2](https://github.com/alrayyes/hush-hush-cli/compare/v1.29.1...v1.29.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** bump golang to 1.27.5-bookworm in both pins ([#450](https://github.com/alrayyes/hush-hush-cli/issues/450)) ([7ee09fa](https://github.com/alrayyes/hush-hush-cli/commit/7ee09fa2f6930fd40cdd7b36f13337c714fc3c7e))
+
 ## [1.29.1](https://github.com/alrayyes/hush-hush-cli/compare/v1.29.0...v1.29.1) (2026-12-14)
 
 
