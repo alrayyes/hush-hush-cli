@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.29.3](https://github.com/alrayyes/hush-hush-cli/compare/v1.29.2...v1.29.3) (2026-12-15)
+
+
+### Bug Fixes
+
+* **nix:** update flake.lock ([#457](https://github.com/alrayyes/hush-hush-cli/issues/457)) ([e9d2ca6](https://github.com/alrayyes/hush-hush-cli/commit/e9d2ca6ea9c6ceba5c7ffa077063b98d4dbf5cd7))
+
 ## [1.29.2](https://github.com/alrayyes/hush-hush-cli/compare/v1.29.1...v1.29.2) (2026-12-14)
 
 
