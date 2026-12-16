@@ -162,6 +162,46 @@ func TestQueryAuditLogPagesThroughEveryEntryInOrder(t *testing.T) {
 	}
 }
 
+func TestQueryAuditLogActionFilterAppliesToEveryPage(t *testing.T) {
+	t.Parallel()
+
+	srv, store, token := testserver.New(t)
+
+	const reads = 600 // more than one 500-entry page of matches
+
+	for i := range reads {
+		store.RecordAuditEntry(testserver.AuditLogEntry{
+			ObjectID: "secret-1", Action: "read", IP: "10.0.0.1",
+			Timestamp: time.Now().Add(time.Duration(2*i) * time.Millisecond),
+		})
+		store.RecordAuditEntry(testserver.AuditLogEntry{
+			ObjectID: "secret-1", Action: "update", IP: "10.0.0.1",
+			Timestamp: time.Now().Add(time.Duration(2*i+1) * time.Millisecond),
+		})
+	}
+
+	cl, err := client.New(srv.URL, token)
+	require.NoError(t, err)
+
+	t.Run("action", func(t *testing.T) {
+		t.Parallel()
+
+		entries, err := cl.QueryAuditLog(t.Context(), client.AuditLogFilter{Action: []string{"read"}})
+		require.NoError(t, err)
+		require.Len(t, entries, reads)
+		require.Equal(t, "read", entries[len(entries)-1].Action)
+	})
+
+	t.Run("not action", func(t *testing.T) {
+		t.Parallel()
+
+		entries, err := cl.QueryAuditLog(t.Context(), client.AuditLogFilter{NotAction: []string{"read"}})
+		require.NoError(t, err)
+		require.Len(t, entries, reads)
+		require.Equal(t, "update", entries[len(entries)-1].Action)
+	})
+}
+
 func TestQueryAuditLogRespectsLimitAcrossPages(t *testing.T) {
 	t.Parallel()
 

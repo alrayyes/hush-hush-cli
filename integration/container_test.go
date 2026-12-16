@@ -300,6 +300,20 @@ func TestContainerAuditLogReturnsRecordedEntries(t *testing.T) {
 		require.Equal(t, "create", e.Action)
 	}
 
+	contradiction, err := cli.AuditLog(t.Context(), readCfg,
+		client.AuditLogFilter{ObjectID: &oid, Action: []string{"read"}, NotAction: []string{"read"}})
+	require.NoError(t, err)
+	require.Empty(t, contradiction, "one action in both filters is an empty result, not an error")
+
+	combined, err := cli.AuditLog(t.Context(), readCfg,
+		client.AuditLogFilter{ObjectID: &oid, Action: []string{"create", "read"}, NotAction: []string{"read"}})
+	require.NoError(t, err)
+	require.NotEmpty(t, combined)
+
+	for _, e := range combined {
+		require.Equal(t, "create", e.Action)
+	}
+
 	options, err := cli.AuditLogFilterOptions(t.Context(), readCfg)
 	require.NoError(t, err)
 	require.Contains(t, options.ObjectIDs, objectID)
