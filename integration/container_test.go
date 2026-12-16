@@ -284,6 +284,22 @@ func TestContainerAuditLogReturnsRecordedEntries(t *testing.T) {
 	require.Len(t, byAction, len(entries))
 	require.Equal(t, "create", byAction[0].Action)
 
+	notReads, err := cli.AuditLog(t.Context(), readCfg, client.AuditLogFilter{ObjectID: &oid, NotAction: []string{"read"}})
+	require.NoError(t, err)
+	require.NotEmpty(t, notReads)
+
+	for _, e := range notReads {
+		require.NotEqual(t, "read", e.Action)
+	}
+
+	onlyCreates, err := cli.AuditLog(t.Context(), readCfg, client.AuditLogFilter{ObjectID: &oid, Action: []string{"create"}})
+	require.NoError(t, err)
+	require.NotEmpty(t, onlyCreates)
+
+	for _, e := range onlyCreates {
+		require.Equal(t, "create", e.Action)
+	}
+
 	options, err := cli.AuditLogFilterOptions(t.Context(), readCfg)
 	require.NoError(t, err)
 	require.Contains(t, options.ObjectIDs, objectID)

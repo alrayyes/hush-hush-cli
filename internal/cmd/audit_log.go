@@ -22,6 +22,7 @@ func newAuditLogCmd(v *viper.Viper) *cobra.Command {
 	var (
 		objectID, actor, caller, since, until, format string
 		sort, order                                   string
+		actions, notActions                           []string
 		limit                                         int
 	)
 
@@ -42,6 +43,8 @@ func newAuditLogCmd(v *viper.Viper) *cobra.Command {
 			if err := cli.SetAuditLogOrder(&filter, sort, order); err != nil {
 				return err //nolint:wrapcheck // the error already names the flag
 			}
+
+			filter.Action, filter.NotAction = actions, notActions
 
 			cfg, err := config(v, true)
 			if err != nil {
@@ -70,13 +73,28 @@ func newAuditLogCmd(v *viper.Viper) *cobra.Command {
 	cmd.Flags().StringVar(&format, "format", "table", "output format: table or json")
 	cmd.Flags().IntVar(&limit, "limit", 0, "maximum number of entries to print (0 means every matching entry)")
 
-	cmd.Flags().StringVar(&sort, "sort", "",
-		"sort by object_id, action or actor (default: by entry, so by time)")
-	cmd.Flags().StringVar(&order, "order", "", "asc or desc; desc alone prints the newest first (default asc)")
+	addAuditLogOrderFlags(cmd, &sort, &order)
+	addAuditLogActionFlags(cmd, &actions, &notActions)
 
 	cmd.AddCommand(newAuditLogFiltersCmd(v))
 
 	return cmd
+}
+
+// addAuditLogOrderFlags registers --sort and --order.
+func addAuditLogOrderFlags(cmd *cobra.Command, sort, order *string) {
+	cmd.Flags().StringVar(sort, "sort", "",
+		"sort by object_id, action or actor (default: by entry, so by time)")
+	cmd.Flags().StringVar(order, "order", "", "asc or desc; desc alone prints the newest first (default asc)")
+}
+
+// addAuditLogActionFlags registers --action and --not-action, which map one
+// to one onto the API's action and not_action parameters.
+func addAuditLogActionFlags(cmd *cobra.Command, actions, notActions *[]string) {
+	cmd.Flags().StringSliceVar(actions, "action", nil,
+		"keep only entries with this action (repeat or comma-separate for several)")
+	cmd.Flags().StringSliceVar(notActions, "not-action", nil,
+		"drop entries with this action; --not-action read is everything except reads")
 }
 
 // newAuditLogFiltersCmd lists what audit-log's own filters can select from.

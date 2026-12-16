@@ -617,6 +617,42 @@ func deleteConsumer(t *testing.T, baseURL, token, name string) *http.Response {
 	return resp
 }
 
+func TestQueryAuditLogRejectsAnUnknownAction(t *testing.T) {
+	t.Parallel()
+
+	srv, _, token := testserver.New(t)
+
+	for _, query := range []string{"action=explode", "not_action=explode"} {
+		req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, srv.URL+"/audit-log?"+query, nil)
+		require.NoError(t, err)
+		req.Header.Set("Authorization", "Bearer "+token)
+
+		resp, err := http.DefaultClient.Do(req)
+		require.NoError(t, err)
+		_ = resp.Body.Close()
+
+		require.Equal(t, http.StatusBadRequest, resp.StatusCode, query)
+	}
+}
+
+func TestQueryAuditLogRejectsMoreThanTwentyActions(t *testing.T) {
+	t.Parallel()
+
+	srv, _, token := testserver.New(t)
+
+	query := strings.Repeat("action=read&", 21)
+	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, srv.URL+"/audit-log?"+query, nil)
+	require.NoError(t, err)
+	req.Header.Set("Authorization", "Bearer "+token)
+
+	resp, err := http.DefaultClient.Do(req)
+	require.NoError(t, err)
+
+	defer func() { _ = resp.Body.Close() }()
+
+	require.Equal(t, http.StatusBadRequest, resp.StatusCode)
+}
+
 func getAuditLog(t *testing.T, baseURL, token, query string) string {
 	t.Helper()
 

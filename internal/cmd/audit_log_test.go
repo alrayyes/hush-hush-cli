@@ -17,7 +17,7 @@ func TestAuditLogHelpListsEveryFlag(t *testing.T) {
 	sub, _, err := newBareRoot(t).Find([]string{"audit-log"})
 	require.NoError(t, err)
 
-	for _, name := range []string{"object", "actor", "caller", "since", "until", "format", "limit", "sort", "order"} {
+	for _, name := range []string{"object", "actor", "caller", "since", "until", "format", "limit", "sort", "order", "action", "not-action"} {
 		assert.NotNil(t, sub.Flags().Lookup(name), "expected a --%s flag", name)
 	}
 }
@@ -301,4 +301,56 @@ func seedFilterOptions(store *testserver.Store) {
 			Caller: &caller, ActorType: &actorType, ActorID: &actorID,
 		})
 	}
+}
+
+func seedAuditActions(t *testing.T) (string, string) {
+	t.Helper()
+
+	srv, store, token := testserver.New(t)
+
+	for _, e := range []struct{ object, action string }{
+		{"a", "create"}, {"b", "read"}, {"c", "update"}, {"d", "delete"}, {"e", "read"},
+	} {
+		store.RecordAuditEntry(testserver.AuditLogEntry{ObjectID: e.object, Action: e.action, IP: "10.0.0.1"})
+	}
+
+	return srv.URL, token
+}
+
+func TestAuditLogActionKeepsOnlyTheNamedActions(t *testing.T) {
+	t.Parallel()
+
+	url, token := seedAuditActions(t)
+
+	assert.Equal(t, []string{"a", "c"}, auditedObjects(t, url, token, "--action", "create", "--action", "update"))
+}
+
+func TestAuditLogNotActionDropsTheNamedActions(t *testing.T) {
+	t.Parallel()
+
+	url, token := seedAuditActions(t)
+
+	assert.Equal(t, []string{"a", "c", "d"}, auditedObjects(t, url, token, "--not-action", "read"))
+}
+
+func TestAuditLogActionAndNotActionCombine(t *testing.T) {
+	t.Parallel()
+
+	url, token := seedAuditActions(t)
+
+	assert.Equal(t, []string{"a", "c"},
+		auditedObjects(t, url, token, "--action", "create", "--action", "update", "--action", "read", "--not-action", "read"))
+	assert.Empty(t, auditedObjects(t, url, token, "--action", "read", "--not-action", "read"),
+		"naming one action in both is an empty result, not an error")
+}
+
+func TestAuditLogRefusesAnUnknownActionFromTheServer(t *testing.T) {
+	t.Parallel()
+
+	url, token := seedAuditActions(t)
+
+	root := newRoot(t, url, token)
+	root.SetArgs([]string{"audit-log", "--action", "explode"})
+
+	require.Error(t, root.Execute())
 }

@@ -33,6 +33,22 @@ hush-hush-cli audit-log --sort actor
 Both need hush-hush v3.41.0 or later. An older server ignores `--sort`, and a
 query that has to page stops with an error.
 
+`--action` keeps entries with that action and `--not-action` drops them. Repeat
+either flag, or comma-separate values, to name several. `--not-action read` is
+everything except reads, and it also covers any action a later server adds,
+which listing the others in `--action` would not. With both, an entry must match
+`--action` and not match `--not-action`, so naming one action in both prints
+nothing rather than failing. The server rejects an action it doesn't know, and
+more than 20 values for either flag:
+
+```sh
+hush-hush-cli audit-log --not-action read
+hush-hush-cli audit-log --action create --action delete --object mattermost_deploy_webhook
+```
+
+Both need hush-hush v5.16.0 or later. An older server ignores them and prints
+every entry.
+
 `audit-log filters` lists the actors, callers and object IDs the log holds, so
 you can filter by a value that exists. An actor's `VALUE` is what `--actor`
 takes. `--format json` prints the same three lists as one object:

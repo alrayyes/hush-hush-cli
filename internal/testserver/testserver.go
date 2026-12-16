@@ -793,6 +793,9 @@ type AuditLogFilter struct {
 	Sort     string
 	Order    string
 	Cursor   *int64
+	// Action keeps entries with any of these actions, NotAction drops them.
+	Action    []string
+	NotAction []string
 }
 
 // RecordAuditEntry appends entry to the audit log, assigning it the next
@@ -1017,7 +1020,17 @@ func auditLogEntryMatches(e AuditLogEntry, filter AuditLogFilter) bool {
 		return false
 	}
 
-	return true
+	return auditActionMatches(e.Action, filter)
+}
+
+// auditActionMatches applies action and not_action: the entry's action must
+// be in action when that's given, and never in not_action.
+func auditActionMatches(action string, filter AuditLogFilter) bool {
+	if len(filter.Action) > 0 && !slices.Contains(filter.Action, action) {
+		return false
+	}
+
+	return !slices.Contains(filter.NotAction, action)
 }
 
 // CreateWriteToken issues a fresh write token valid for ttl. The first
@@ -1963,6 +1976,14 @@ func parseAuditLogFilter(q url.Values) (AuditLogFilter, error) {
 		return filter, err
 	}
 
+	if filter.Action, err = parseAuditActions(q, "action"); err != nil {
+		return filter, err
+	}
+
+	if filter.NotAction, err = parseAuditActions(q, "not_action"); err != nil {
+		return filter, err
+	}
+
 	if v := q.Get("limit"); v != "" {
 		limit, err := strconv.ParseInt(v, 10, 32)
 		if err != nil {
@@ -1974,6 +1995,33 @@ func parseAuditLogFilter(q url.Values) (AuditLogFilter, error) {
 	}
 
 	return filter, nil
+}
+
+// auditActions are the values api/openapi.yaml's AuditAction schema allows.
+var auditActions = []string{
+	"create", "read", "update", "delete", "token_create", "token_rotate", "token_extend",
+	"token_revoke", "token_purge", "recovery_used", "recovery_phrase_replaced",
+}
+
+// maxAuditActions is the most values action or not_action may carry.
+const maxAuditActions = 20
+
+// parseAuditActions reads a repeatable action parameter, refusing a value the
+// real server would answer with a 400: one the schema doesn't list, or more
+// than maxAuditActions of them.
+func parseAuditActions(q url.Values, name string) ([]string, error) {
+	values := q[name]
+	if len(values) > maxAuditActions {
+		return nil, fmt.Errorf("%s: more than %d values: %w", name, maxAuditActions, ErrInvalidFilter)
+	}
+
+	for _, v := range values {
+		if !slices.Contains(auditActions, v) {
+			return nil, fmt.Errorf("%s %q: %w", name, v, ErrInvalidFilter)
+		}
+	}
+
+	return values, nil
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
