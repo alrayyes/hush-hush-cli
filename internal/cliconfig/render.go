@@ -27,7 +27,7 @@ var EnvVars = []string{
 // StarterConfig is the blank template `init --yes` and a non-interactive
 // init write.
 const StarterConfig = `# hush-hush-cli config file. Flags and HUSH_HUSH_* environment variables
-# both override these - see README.md#configuration.
+# both override these - see docs/configuration.md.
 server: http://localhost:8080
 token: ""
 # token_command runs a command and uses its trimmed stdout as the token
@@ -85,7 +85,7 @@ func Render(server string, token RenderedSecret, caller, recipients string, iden
 	var b strings.Builder
 
 	b.WriteString("# hush-hush-cli config file. Flags and HUSH_HUSH_* environment variables\n")
-	b.WriteString("# both override these - see README.md#configuration.\n")
+	b.WriteString("# both override these - see docs/configuration.md.\n")
 	fmt.Fprintf(&b, "server: %s\n", strconv.Quote(server))
 	fmt.Fprintf(&b, "token: %s\n", strconv.Quote(token.Literal))
 	b.WriteString("# token_command runs a command and uses its trimmed stdout as the token\n")
