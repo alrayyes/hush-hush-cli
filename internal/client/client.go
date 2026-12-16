@@ -329,6 +329,10 @@ type AuditLogFilter struct {
 	Sort string
 	// Order is asc or desc; empty is the server's ascending.
 	Order string
+	// Action keeps entries with any of these actions; NotAction drops them.
+	// With both, an entry must match Action and not match NotAction.
+	Action    []string
+	NotAction []string
 }
 
 // QueryAuditLog returns every entry matching filter, oldest first unless
@@ -392,7 +396,21 @@ func auditLogQuery(filter AuditLogFilter, pageLimit int32) hushhush.AuditLogFilt
 		query.Order = new(hushhush.AuditOrder(filter.Order))
 	}
 
+	query.Action = auditActions(filter.Action)
+	query.NotAction = auditActions(filter.NotAction)
+
 	return query
+}
+
+// auditActions converts action names to the SDK's type; the server rejects
+// a name it doesn't know, so there's no list to keep in step here.
+func auditActions(names []string) []hushhush.AuditAction {
+	actions := make([]hushhush.AuditAction, 0, len(names))
+	for _, name := range names {
+		actions = append(actions, hushhush.AuditAction(name))
+	}
+
+	return actions
 }
 
 // repeatsAuditLogPage reports whether page still ends at the cursor it was
