@@ -4,6 +4,10 @@
 globs:
   - "**/*.md"
 
+# Let .gitignore be the one list of what isn't ours: Vale syncs its styles into
+# styles/ (ignored), and linting their READMEs fails every local push.
+gitignore: true
+
 ignores:
   - CHANGELOG.md # written by the release job, not by hand
   - "**/node_modules/**"
