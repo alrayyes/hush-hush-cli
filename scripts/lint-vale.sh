@@ -12,7 +12,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 if [ "$#" -eq 0 ]; then
-  set -- README.md CONTRIBUTING.md CLAUDE.md SECURITY.md INSTALL.md
+  set -- README.md CONTRIBUTING.md CLAUDE.md SECURITY.md INSTALL.md docs/*.md
 fi
 
 exec ./scripts/vale.sh "$@"
