@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/alrayyes/hush-hush-cli/internal/testserver"
@@ -344,7 +345,15 @@ func TestAuditLogActionAndNotActionCombine(t *testing.T) {
 		"naming one action in both is an empty result, not an error")
 }
 
-func TestAuditLogRefusesAnUnknownActionFromTheServer(t *testing.T) {
+func TestAuditLogActionTakesACommaSeparatedList(t *testing.T) {
+	t.Parallel()
+
+	url, token := seedAuditActions(t)
+
+	assert.Equal(t, []string{"a", "c"}, auditedObjects(t, url, token, "--action", "create,update"))
+}
+
+func TestAuditLogRefusesAnUnknownActionWithTheServersReason(t *testing.T) {
 	t.Parallel()
 
 	url, token := seedAuditActions(t)
@@ -352,5 +361,20 @@ func TestAuditLogRefusesAnUnknownActionFromTheServer(t *testing.T) {
 	root := newRoot(t, url, token)
 	root.SetArgs([]string{"audit-log", "--action", "explode"})
 
-	require.Error(t, root.Execute())
+	err := root.Execute()
+	require.Error(t, err)
+	assert.ErrorContains(t, err, "400")
+}
+
+func TestAuditLogRefusesMoreThanTwentyActions(t *testing.T) {
+	t.Parallel()
+
+	url, token := seedAuditActions(t)
+
+	root := newRoot(t, url, token)
+	root.SetArgs([]string{"audit-log", "--not-action", strings.TrimSuffix(strings.Repeat("read,", 21), ",")})
+
+	err := root.Execute()
+	require.Error(t, err)
+	assert.ErrorContains(t, err, "400")
 }
