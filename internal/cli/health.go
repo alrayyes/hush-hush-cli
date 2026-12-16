@@ -22,3 +22,19 @@ func Health(ctx context.Context, cfg Config) (client.Health, error) {
 
 	return health, nil
 }
+
+// Ready reports whether the target server can serve a request, not just
+// whether its process is up - unauthenticated, like Health.
+func Ready(ctx context.Context, cfg Config) (client.Health, error) {
+	cl, err := cfg.newClient()
+	if err != nil {
+		return client.Health{}, err
+	}
+
+	ready, err := cl.Ready(ctx)
+	if err != nil {
+		return client.Health{}, fmt.Errorf("ready: %w", err)
+	}
+
+	return ready, nil
+}

@@ -14,11 +14,14 @@ import (
 // (non-zero exit), unlike status's unbootstrapped case, so a script can
 // wait on it.
 func newHealthCmd(v *viper.Viper) *cobra.Command {
-	var asJSON bool
+	var (
+		asJSON bool
+		ready  bool
+	)
 
 	cmd := &cobra.Command{
 		Use:   "health",
-		Short: "Report whether the target server is up",
+		Short: "Report whether the target server is up (or, with --ready, able to serve)",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			cfg, err := config(v, false)
@@ -26,7 +29,12 @@ func newHealthCmd(v *viper.Viper) *cobra.Command {
 				return err
 			}
 
-			health, err := cli.Health(cmd.Context(), cfg)
+			check := cli.Health
+			if ready {
+				check = cli.Ready
+			}
+
+			health, err := check(cmd.Context(), cfg)
 			if err != nil {
 				return fmt.Errorf("health: %w", err)
 			}
@@ -39,6 +47,7 @@ func newHealthCmd(v *viper.Viper) *cobra.Command {
 		},
 	}
 
+	cmd.Flags().BoolVar(&ready, "ready", false, "ask the readiness endpoint instead: also fails while the server's database can't serve a request")
 	cmd.Flags().BoolVar(&asJSON, "json", false, "print the raw JSON object instead of plain lines")
 
 	return cmd

@@ -547,6 +547,19 @@ func (c *Client) Health(ctx context.Context) (Health, error) {
 	return Health{Status: health.Status, Environment: health.Environment}, nil
 }
 
+// Ready asks whether the target server can serve a request - its database
+// answers - unlike Health, which stays green while the process is up. A
+// 503 comes back as an error. Unauthenticated. The returned Health carries
+// only a Status: readiness has no environment label.
+func (c *Client) Ready(ctx context.Context) (Health, error) {
+	ready, err := c.sdk.Ready(ctx)
+	if err != nil {
+		return Health{}, mapError(err)
+	}
+
+	return Health{Status: string(ready.Status)}, nil
+}
+
 // OwnerIdentity is the owner's escrowed identity. PublicKey is empty until an
 // owner has registered one.
 type OwnerIdentity struct {

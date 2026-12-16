@@ -94,6 +94,7 @@ type Store struct {
 	auditSeq     int64
 	bootstrapped bool
 	environment  string
+	notReady     bool
 	// consumers holds the consumer directory: name -> registered age public
 	// key, nil if none registered. Presence as a key is what makes a name
 	// a directory entry, whether it got there via AddConsumer or via
@@ -206,6 +207,15 @@ func (s *Store) SetEnvironment(label string) {
 	defer s.mu.Unlock()
 
 	s.environment = label
+}
+
+// SetReady sets whether GET /readyz answers 200 (the default) or 503, as the
+// real server does while its database is unusable or it is shutting down.
+func (s *Store) SetReady(ready bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	s.notReady = !ready
 }
 
 // SetBootstrapped overrides the value GET /auth/status reports.
@@ -1328,6 +1338,7 @@ func newMux(s *Store) *http.ServeMux {
 		writeJSON(w, http.StatusOK, s.AuditLogFilterOptions())
 	}))
 	mux.HandleFunc("GET /healthz", handleHealth(s))
+	mux.HandleFunc("GET /readyz", handleReady(s))
 	mux.HandleFunc("GET /auth/status", handleAuthStatus(s))
 	mux.HandleFunc("GET /auth/identity", requireWriteToken(s, handleAuthIdentity(s)))
 	mux.HandleFunc("GET /consumers", requireWriteToken(s, handleListConsumers(s)))
@@ -1392,6 +1403,25 @@ func handleHealth(s *Store) http.HandlerFunc {
 		}
 
 		writeJSON(w, http.StatusOK, body)
+	}
+}
+
+// handleReady matches hush-hush's GET /readyz: unauthenticated, 200
+// {"status":"ok"} while the database can serve, 503 {"status":"unavailable"}
+// when it can't. /healthz stays green either way.
+func handleReady(s *Store) http.HandlerFunc {
+	return func(w http.ResponseWriter, _ *http.Request) {
+		s.mu.Lock()
+		notReady := s.notReady
+		s.mu.Unlock()
+
+		if notReady {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"status": "unavailable"})
+
+			return
+		}
+
+		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	}
 }
 

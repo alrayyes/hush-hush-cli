@@ -83,3 +83,64 @@ func TestHealthFailsWhenTheServerIsDown(t *testing.T) {
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "health")
 }
+
+func TestHealthReadyAsksTheReadinessEndpoint(t *testing.T) {
+	t.Parallel()
+
+	srv, _, _ := testserver.New(t)
+
+	root := newRoot(t, srv.URL, "")
+	var out bytes.Buffer
+	root.SetOut(&out)
+	root.SetArgs([]string{"health", "--ready"})
+
+	require.NoError(t, root.Execute())
+	assert.Equal(t, "status: ok\n", out.String())
+}
+
+func TestHealthReadyJSONFlagPrintsRawObject(t *testing.T) {
+	t.Parallel()
+
+	srv, _, _ := testserver.New(t)
+
+	root := newRoot(t, srv.URL, "")
+	var out bytes.Buffer
+	root.SetOut(&out)
+	root.SetArgs([]string{"health", "--ready", "--json"})
+
+	require.NoError(t, root.Execute())
+	assert.JSONEq(t, `{"status":"ok"}`, out.String())
+}
+
+// A server that is up but whose database can't serve answers 503 on
+// /readyz while /healthz stays green: --ready must fail where plain health
+// succeeds, or a deploy script waiting on it proceeds too early.
+func TestHealthReadyFailsWhileTheServerIsNotReady(t *testing.T) {
+	t.Parallel()
+
+	srv, store, _ := testserver.New(t)
+	store.SetReady(false)
+
+	root := newRoot(t, srv.URL, "")
+	root.SilenceUsage = true
+	root.SilenceErrors = true
+	root.SetOut(&bytes.Buffer{})
+	root.SetArgs([]string{"health", "--ready"})
+
+	err := root.Execute()
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "503")
+}
+
+func TestHealthStaysGreenWhileTheServerIsNotReady(t *testing.T) {
+	t.Parallel()
+
+	srv, store, _ := testserver.New(t)
+	store.SetReady(false)
+
+	root := newRoot(t, srv.URL, "")
+	root.SetOut(&bytes.Buffer{})
+	root.SetArgs([]string{"health"})
+
+	require.NoError(t, root.Execute())
+}

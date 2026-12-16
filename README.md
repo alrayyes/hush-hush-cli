@@ -243,6 +243,15 @@ hush-hush-cli health
 hush-hush-cli health --json | jq .status
 ```
 
+`/healthz` stays green while the process is up, even if its database is
+unusable. Add `--ready` to ask `/readyz` instead, which also fails (non-zero
+exit) while the database can't serve a request or the server is shutting
+down. Wait on that one before sending traffic:
+
+```sh
+hush-hush-cli health --ready
+```
+
 Mint a consumer read token, scoped to one consumer, for `get`'s
 `--consumer-token`/`HUSH_HUSH_CONSUMER_TOKEN` - a write token is required,
 the same as `inject`/`update`/`delete`, since issuing a credential that
@@ -322,7 +331,8 @@ way to fix it.
 | `--identity`               | `HUSH_HUSH_IDENTITY`               | `identity`               | Comma-separated age private keys, for `get`.                                                                                                                                                           |
 | `--identity-command`       | `HUSH_HUSH_IDENTITY_COMMAND`       | `identity_command`       | Command whose trimmed stdout is the identity instead - wins over `--identity` if both are set.                                                                                                         |
 | `--used-by`                | -                                  | -                        | Consumers of the secret (repeatable or comma-separated) on `inject` and `update`; a single consumer to filter by on `list`. With no `--recipients`, the writes resolve each consumer's registered key. |
-| `--json`                   | -                                  | -                        | Print raw JSON instead of a table or plain lines: `list`, `used-by`, `identity`, `status`, `health`, `consumer list`/`add`/`update` and `token create`/`list`/`rotate`.                                |
+| `--json`                   | -                                  | -                        | Print raw JSON instead of a table or plain lines: `list`, `used-by`, `identity`, `status`, `health` (with or without `--ready`), `consumer list`/`add`/`update` and `token create`/`list`/`rotate`.    |
+| `--ready`                  | -                                  | -                        | `health` only: ask `/readyz` (database can serve) instead of `/healthz` (process is up).                                                                                                               |
 | `--description`            | -                                  | -                        | Free-text label: set at creation by `inject`, replaced by `edit`.                                                                                                                                      |
 | `--slug`                   | -                                  | -                        | New name for the secret, `edit` only. Moves every variant of the name.                                                                                                                                 |
 | `--id`                     | -                                  | -                        | UUID of one variant of a name that has several, `get`/`update`/`edit`/`delete`/`used-by`. From `list --json`.                                                                                          |
