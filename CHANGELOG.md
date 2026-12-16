@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.30.0](https://github.com/alrayyes/hush-hush-cli/compare/v1.29.3...v1.30.0) (2026-12-16)
+
+
+### Features
+
+* **health:** add --ready for the readiness endpoint ([#465](https://github.com/alrayyes/hush-hush-cli/issues/465)) ([8882d68](https://github.com/alrayyes/hush-hush-cli/commit/8882d683bd0e72fd3ce068197441db0b387edef8))
+
 ## [1.29.3](https://github.com/alrayyes/hush-hush-cli/compare/v1.29.2...v1.29.3) (2026-12-15)
 
 
