@@ -183,13 +183,23 @@ func TestQueryAuditLogActionFilterAppliesToEveryPage(t *testing.T) {
 	cl, err := client.New(srv.URL, token)
 	require.NoError(t, err)
 
-	entries, err := cl.QueryAuditLog(t.Context(), client.AuditLogFilter{Action: []string{"read"}})
-	require.NoError(t, err)
-	require.Len(t, entries, reads)
+	t.Run("action", func(t *testing.T) {
+		t.Parallel()
 
-	notReads, err := cl.QueryAuditLog(t.Context(), client.AuditLogFilter{NotAction: []string{"read"}})
-	require.NoError(t, err)
-	require.Len(t, notReads, reads)
+		entries, err := cl.QueryAuditLog(t.Context(), client.AuditLogFilter{Action: []string{"read"}})
+		require.NoError(t, err)
+		require.Len(t, entries, reads)
+		require.Equal(t, "read", entries[len(entries)-1].Action)
+	})
+
+	t.Run("not action", func(t *testing.T) {
+		t.Parallel()
+
+		entries, err := cl.QueryAuditLog(t.Context(), client.AuditLogFilter{NotAction: []string{"read"}})
+		require.NoError(t, err)
+		require.Len(t, entries, reads)
+		require.Equal(t, "update", entries[len(entries)-1].Action)
+	})
 }
 
 func TestQueryAuditLogRespectsLimitAcrossPages(t *testing.T) {
