@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.31.0](https://github.com/alrayyes/hush-hush-cli/compare/v1.30.0...v1.31.0) (2026-12-16)
+
+
+### Features
+
+* **audit-log:** add --action and --not-action filters ([#471](https://github.com/alrayyes/hush-hush-cli/issues/471)) ([461a150](https://github.com/alrayyes/hush-hush-cli/commit/461a1500ee2a4bea31e71b6f81665ce808d761e2)), closes [#470](https://github.com/alrayyes/hush-hush-cli/issues/470)
+
 ## [1.30.0](https://github.com/alrayyes/hush-hush-cli/compare/v1.29.3...v1.30.0) (2026-12-16)
 
 
