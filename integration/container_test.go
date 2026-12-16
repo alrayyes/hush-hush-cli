@@ -304,3 +304,11 @@ func TestContainerRejectsBadToken(t *testing.T) {
 		[]string{identity.Recipient().String()}, nil, "")
 	require.ErrorIs(t, err, client.ErrUnauthorized)
 }
+
+// TestContainerReadyReportsOK proves the SDK's Ready call matches the real
+// /readyz: unauthenticated, and 200 once the database answers.
+func TestContainerReadyReportsOK(t *testing.T) {
+	ready, err := cli.Ready(t.Context(), cli.Config{Server: containerServer})
+	require.NoError(t, err)
+	require.Equal(t, "ok", ready.Status)
+}
