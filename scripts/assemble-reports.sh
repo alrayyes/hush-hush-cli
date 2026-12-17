@@ -1,7 +1,8 @@
 #!/bin/sh
 # Lays out site/reports/ from the test job's junit.xml and coverage.out
 # (rules/published-reports.md). Runs on pull requests too, so a broken
-# conversion fails before the merge; only the deploy is main-only.
+# conversion fails before the merge; only the deploy is main-only. The
+# coverage HTML is the ReportGenerator step's in ci.yml.
 set -eu
 
 out="${1:-site/reports}"
@@ -12,7 +13,6 @@ mkdir -p "$out/tests" "$out/coverage"
 cp junit.xml "$out/tests/junit.xml"
 cp coverage.out "$out/coverage/coverage.out"
 go tool gocover-cobertura <coverage.out >"$out/coverage/coverage.xml"
-go tool cover -html=coverage.out -o "$out/coverage/index.html"
 
 grep -q '<coverage ' "$out/coverage/coverage.xml"
 

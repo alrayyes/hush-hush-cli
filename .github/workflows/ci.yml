@@ -81,7 +81,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: ./scripts/hook-tool.sh actionlint
       # The wrapper the hooks run their images through, and the shellcheck image that lints it.
-      - run: ./scripts/test-hook-tool.sh && ./scripts/test-secret-scan.sh && ./scripts/test-scan-secrets.sh && ./scripts/test-dependabot-auto-merge.sh && ./scripts/hook-tool.sh shellcheck scripts/hook-tool.sh scripts/lint-commits.sh scripts/test-lint-commits.sh scripts/test-hook-tool.sh scripts/test-secret-scan.sh scripts/scan-secrets.sh scripts/test-scan-secrets.sh scripts/vale.sh scripts/lint-vale.sh scripts/lint-ltex.sh scripts/check-image-pins.sh scripts/test-check-image-pins.sh scripts/check-release-excludes.sh scripts/test-check-release-excludes.sh scripts/test-dependabot-auto-merge.sh scripts/check-release-type.sh scripts/test-check-release-type.sh
+      - run: ./scripts/test-hook-tool.sh && ./scripts/test-secret-scan.sh && ./scripts/test-scan-secrets.sh && ./scripts/test-dependabot-auto-merge.sh && ./scripts/test-coverage-report.sh && ./scripts/hook-tool.sh shellcheck scripts/hook-tool.sh scripts/lint-commits.sh scripts/test-lint-commits.sh scripts/test-hook-tool.sh scripts/test-secret-scan.sh scripts/scan-secrets.sh scripts/test-scan-secrets.sh scripts/vale.sh scripts/lint-vale.sh scripts/lint-ltex.sh scripts/check-image-pins.sh scripts/test-check-image-pins.sh scripts/check-release-excludes.sh scripts/test-check-release-excludes.sh scripts/test-dependabot-auto-merge.sh scripts/check-release-type.sh scripts/test-check-release-type.sh scripts/test-coverage-report.sh
 
   lint:
     needs: changes
@@ -121,6 +121,19 @@ jobs:
       # instead of after the merge (rules/published-reports.md).
       - name: Assemble the reports
         run: sh scripts/assemble-reports.sh site/reports
+      # The stock `go tool cover -html` page opens on one file with no total,
+      # a legend over its first line and no viewport tag. ReportGenerator
+      # builds a summary and a sortable table from the Cobertura file.
+      - name: Build the coverage page
+        uses: danielpalme/ReportGenerator-GitHub-Action@fd404d06b34ea07a99ad9bf691bfc0b2cb9fcdb4 # 5.6.3
+        with:
+          reports: site/reports/coverage/coverage.xml
+          targetdir: site/reports/coverage
+          reporttypes: Html_Light
+      - name: Check the coverage page
+        run: |
+          grep -q 'viewport' site/reports/coverage/index.html
+          grep -qi 'line coverage' site/reports/coverage/index.html
       - name: Upload the reports
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
