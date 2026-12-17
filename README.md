@@ -23,7 +23,8 @@ an object.
 Test and coverage reports from the latest green `main` build:
 
 - [Test results (JUnit XML)](https://apis.ryankes.eu/hush-hush-cli/reports/tests/junit.xml)
-- [Coverage (HTML)](https://apis.ryankes.eu/hush-hush-cli/reports/coverage/)
+- [Coverage (HTML)](https://apis.ryankes.eu/hush-hush-cli/reports/coverage/),
+  built by `ReportGenerator`: a summary and a sortable table
 - [Coverage (`Cobertura` XML)](https://apis.ryankes.eu/hush-hush-cli/reports/coverage/coverage.xml)
 
 ## Installation
