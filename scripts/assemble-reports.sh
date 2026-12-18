@@ -11,6 +11,7 @@ date="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 mkdir -p "$out/tests" "$out/coverage"
 cp junit.xml "$out/tests/junit.xml"
+python3 "$(dirname "$0")/tests-index.py" "$out/tests"
 cp coverage.out "$out/coverage/coverage.out"
 go tool gocover-cobertura <coverage.out >"$out/coverage/coverage.xml"
 
