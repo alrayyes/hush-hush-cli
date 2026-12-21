@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.31.1](https://github.com/alrayyes/hush-hush-cli/compare/v1.31.0...v1.31.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** bump the go-dependencies group with 3 updates ([#485](https://github.com/alrayyes/hush-hush-cli/issues/485)) ([8b0d61d](https://github.com/alrayyes/hush-hush-cli/commit/8b0d61d88431998eced65a7908a2da08f2bbd166))
+
 ## [1.31.0](https://github.com/alrayyes/hush-hush-cli/compare/v1.30.0...v1.31.0) (2026-12-16)
 
 
