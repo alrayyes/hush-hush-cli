@@ -62,7 +62,7 @@ expect "the biome config runs the format check" "markdown" biome.json
 expect "an unrelated file runs nothing" "" LICENSE
 expect "no changed files runs nothing" ""
 expect "the dead-code allow list runs the Go jobs" "go" .deadcode-allow
-expect "so does the dead-code report" "go" scripts/deadcode-report
+expect "so does the dead-code report" "actionlint go" scripts/deadcode-report
 
 # Every script the actionlint job shellchecks has to run that job when it
 # changes, so the list in ci.yml and the group can't drift apart.
