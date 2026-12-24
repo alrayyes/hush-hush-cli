@@ -113,6 +113,24 @@ for why the split happened. The split is done: the code
 `.deb`/`.rpm`, Docker, `go install`) ships from this repo's own release
 pipeline, and so does the Nix flake - see [INSTALL.md](INSTALL.md).
 
+## Dead code
+
+[`deadcode`](https://pkg.go.dev/golang.org/x/tools/cmd/deadcode) reports
+functions no `main` can reach, including exported ones. Tests don't count as
+callers. It's pinned as a tool in `go.mod` and is report-only: CI runs
+`scripts/deadcode-report`, which prints what's new and passes either way. It
+runs once for each of `linux`, `darwin` and `windows`, and reports a function
+only if it's dead in all of them.
+
+```sh
+./scripts/hook-tool.sh go sh scripts/deadcode-report        # what's new, report-only
+./scripts/hook-tool.sh go sh scripts/test-deadcode-report   # the report's own cases
+```
+
+`.deadcode-allow` lists the findings to keep quiet about, one `<package>
+<function>` per line. Rewrite it with `./scripts/hook-tool.sh go sh
+scripts/deadcode-report --list`, redirected into the file.
+
 ## Commit messages
 
 [Conventional Commits](https://www.conventionalcommits.org/):

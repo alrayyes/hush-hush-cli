@@ -86,6 +86,10 @@ commit-msg:
 pre-push:
   parallel: true
   jobs:
+    # The dead-code report's own cases. The report itself runs in CI only.
+    - name: deadcode-report-test
+      run: ./scripts/test-deadcode-report
+
     - name: gitleaks
       run: ./scripts/scan-secrets.sh outgoing
 
