@@ -46,12 +46,12 @@ group() {
 
 # The test job also runs the script that assembles its reports, and
 # internal/cmd/man_packaging_test.go reads .goreleaser.yml.
-group go "$GO|^flake\\.nix$|^docker/(golang|golangci-lint)/|^scripts/(assemble-reports\\.sh|tests-index\\.py)$|^\\.goreleaser\\.ya?ml$|$HOOK"
+group go "$GO|^\\.deadcode-allow$|^scripts/(test-)?deadcode-report$|^flake\\.nix$|^docker/(golang|golangci-lint)/|^scripts/(assemble-reports\\.sh|tests-index\\.py)$|^\\.goreleaser\\.ya?ml$|$HOOK"
 # The audit gate (advisory-scan) reads the manifests and the lockfiles, and
 # govulncheck reports only vulnerable code the build calls, so a Go-only change
 # can introduce a finding too.
 group deps "^(go\.(mod|sum)|package\.json|bun\.lock)$|\.go$"
-group actionlint "^lefthook\\.yml$|^\\.github/workflows/|^docker/(actionlint|shellcheck)/|$HOOK|$LINTED"
+group actionlint "^lefthook\\.yml$|^\\.github/workflows/|^docker/(actionlint|shellcheck)/|$HOOK|$LINTED|^scripts/(test-)?deadcode-report$"
 group docker "^(Dockerfile|Dockerfile\\.release|\\.dockerignore|\\.hadolint\\.yaml)$|^docker/hadolint/|$HOOK"
 # The from-source Dockerfile copies the whole tree, so Go changes can break it.
 group docker_build "^(Dockerfile|\.dockerignore)$|$GO"
