@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.31.3](https://github.com/alrayyes/hush-hush-cli/compare/v1.31.2...v1.31.3) (2026-12-25)
+
+
+### Bug Fixes
+
+* **deps:** build with go 1.27.5 ([#499](https://github.com/alrayyes/hush-hush-cli/issues/499)) ([f05f0c4](https://github.com/alrayyes/hush-hush-cli/commit/f05f0c403bf41ce7030a94b0bf225fb004f34dac))
+
 ## [1.31.2](https://github.com/alrayyes/hush-hush-cli/compare/v1.31.1...v1.31.2) (2026-12-21)
 
 
