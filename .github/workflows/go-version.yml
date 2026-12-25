@@ -29,6 +29,11 @@ jobs:
         run: |
           version=$(./scripts/bump-go.sh)
           echo "version=$version" >>"$GITHUB_OUTPUT"
+      # The flake's Go has to be at least go.mod's, so nixpkgs moves too.
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+        if: steps.bump.outputs.version != ''
+      - if: steps.bump.outputs.version != ''
+        run: nix flake update nixpkgs
       - name: open the pull request
         if: steps.bump.outputs.version != ''
         env:
