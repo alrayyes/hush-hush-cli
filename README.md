@@ -95,6 +95,12 @@ Every command and setting has a page of its own:
 - [Configuration](docs/configuration.md): flags, environment variables, the
   config file and `init`
 
+## Go patch releases
+
+A daily job opens a pull request when a Go patch release ships, moving
+`go.mod` and the Go image pins. A new minor is moved by hand. The job needs the
+`RELEASE_TOKEN` secret.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the toolchain, the hooks, and how

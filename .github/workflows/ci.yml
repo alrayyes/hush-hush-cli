@@ -46,6 +46,8 @@ jobs:
         with:
           # History is read here: git diff base...HEAD needs the merge base.
           fetch-depth: 0
+      - name: Check the Go patch bump
+        run: ./scripts/test-bump-go.sh && shellcheck scripts/bump-go.sh scripts/test-bump-go.sh
       - name: Test the classifier and the vendorHash script, and check the image pins
         run: |
           sh scripts/changed-paths.test.sh
