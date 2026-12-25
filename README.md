@@ -11,7 +11,7 @@ an object.
 
 ## Requirements
 
-- **Go 1.27.2 or newer** to build from source.
+- **Go**, the version in `go.mod` or newer, to build from source.
 - **[age](https://github.com/FiloSottile/age)**, to generate the keypairs a
   writer and a consumer each need. Not a dependency of this CLI itself — it
   only ever handles already-sealed ciphertext, never a private key or
@@ -94,6 +94,12 @@ Every command and setting has a page of its own:
 - [Server checks](docs/server-checks.md): `status` and `health`
 - [Configuration](docs/configuration.md): flags, environment variables, the
   config file and `init`
+
+## Go patch releases
+
+A daily job opens a pull request when a Go patch release ships, moving
+`go.mod` and the Go image pins. A new minor is moved by hand. The job needs the
+`RELEASE_TOKEN` secret.
 
 ## Contributing
 
