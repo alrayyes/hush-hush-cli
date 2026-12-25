@@ -1,6 +1,6 @@
 module github.com/alrayyes/hush-hush-cli
 
-go 1.27.2
+go 1.27.5
 
 require (
 	filippo.io/age v1.4.0
