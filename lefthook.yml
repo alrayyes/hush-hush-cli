@@ -98,6 +98,9 @@ pre-push:
 
     - name: dependabot-auto-merge-test
       run: ./scripts/test-dependabot-auto-merge.sh
+
+    - name: pr-title-group-test
+      run: ./scripts/test-pr-title-group.sh
     # Same check as CI's goreleaser-check job (rules/go-releases.md), so a
     # broken .goreleaser.yml fails on the machine that wrote it. The version
     # matches the one CI's goreleaser-action installs.

@@ -9,10 +9,12 @@ on:
   pull_request_target:
     types: [opened, reopened, edited, synchronize]
 
+# The head is part of the group: a late `edited` event carries the old one, and
+# would otherwise cancel the new head's run of a required check.
 concurrency:
   # pull_request_target runs against the base branch, so github.ref is the
   # same for every PR. Key on the PR number instead.
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
   cancel-in-progress: true
 
 permissions:
