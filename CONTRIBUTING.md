@@ -61,6 +61,11 @@ bun run lint:md
 ./scripts/check-image-pins.sh  # one image, one version, in every file that pins it
 ```
 
+CI's `test` job runs the tests twice: once with `-race`, once for coverage.
+They're apart on purpose. Atomic coverage counters look like synchronization to
+the [race detector](https://go.dev/doc/articles/race_detector), so one run doing
+both misses real races.
+
 ## Which checks run
 
 CI and the `pre-push` hook run a check only when the files it covers
